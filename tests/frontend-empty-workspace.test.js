@@ -273,6 +273,21 @@ async function main() {
         await page.waitForFunction(() => lastCompileResult?.generatedFiles.length === 0);
         assert.equal(await page.locator('#download-btn').isVisible(), false);
 
+        // A broken preview must not publish a successful compilation to the Live API pane.
+        await page.route('**/api/compile', async route => {
+            const response = await route.fetch();
+            const data = await response.json();
+            assert.equal(data.success, true);
+            await route.fulfill({ json: { ...data, tokens: {} } });
+        }, { times: 1 });
+        await compile.click();
+        await page.waitForFunction(() => !document.getElementById('compile-btn').disabled);
+        assert.equal(await page.evaluate(() => lastCompileResult), null);
+        assert.equal(await page.evaluate(() => lastCompiledSource), null);
+        assert.equal(await page.locator('#live-start').count(), 0);
+        assert.equal(await page.locator('#download-btn').isVisible(), false);
+        await compileSource(await page.evaluate(() => selectedTarget));
+
         // Ignore obsolete failure responses and network errors, including header state.
         for (const networkFailure of [false, true]) {
             await editor.fill('ENTITY Broken\nvalue UNKNOWN');

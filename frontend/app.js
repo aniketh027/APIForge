@@ -1216,8 +1216,6 @@ async function compile() {
 
         if (data.success) {
             // ── Render compilation summary & output tabs ──
-            lastCompileResult = data;
-            captureLiveCompilation(data, source, target);
             renderSummary(data, target);
 
             document.getElementById('output-tokens').innerHTML = renderTokens(data.tokens);
@@ -1231,6 +1229,8 @@ async function compile() {
             document.getElementById('output-api').innerHTML = renderAPIFiles(data.generatedFiles);
             document.getElementById('output-swagger').innerHTML = renderSwagger(data.generatedFiles);
 
+            captureLiveCompilation(data, source, target);
+            lastCompileResult = data;
             downloadSection.classList.toggle('visible', data.generatedFiles.length > 0);
 
             // Switch to tokens tab
