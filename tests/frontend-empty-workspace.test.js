@@ -259,6 +259,17 @@ async function main() {
             assert.deepEqual(await page.evaluate(() => lastCompileResult.ast.entities.map(entity => entity.name)), ['Author', 'Book']);
             console.log('PASS: pending real compilation cannot restore obsolete output after ' + name);
         }
+        // An empty generated file list must not offer an empty archive.
+        await page.route('**/api/compile', async route => {
+            const response = await route.fetch();
+            const data = await response.json();
+            assert.equal(data.success, true);
+            await route.fulfill({ json: { ...data, generatedFiles: [] } });
+        }, { times: 1 });
+        await compile.click();
+        await page.waitForFunction(() => lastCompileResult?.generatedFiles.length === 0);
+        assert.equal(await page.locator('#download-btn').isVisible(), false);
+
         // Ignore obsolete failure responses and network errors, including header state.
         for (const networkFailure of [false, true]) {
             await editor.fill('ENTITY Broken\nvalue UNKNOWN');

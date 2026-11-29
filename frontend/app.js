@@ -1231,8 +1231,7 @@ async function compile() {
             document.getElementById('output-api').innerHTML = renderAPIFiles(data.generatedFiles);
             document.getElementById('output-swagger').innerHTML = renderSwagger(data.generatedFiles);
 
-            // Show download button
-            downloadSection.classList.add('visible');
+            downloadSection.classList.toggle('visible', data.generatedFiles.length > 0);
 
             // Switch to tokens tab
             switchTab('tokens');
@@ -1408,7 +1407,7 @@ function downloadBlob(blob, filename) {
 }
 
 function downloadProject() {
-    if (!lastCompileResult || !lastCompileResult.generatedFiles) return;
+    if (!lastCompileResult?.generatedFiles.length) return;
 
     try {
         downloadBlob(createZip(lastCompileResult.generatedFiles), 'apiforge-project.zip');
