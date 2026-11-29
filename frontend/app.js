@@ -1290,6 +1290,7 @@ async function compile() {
 
 function createZip(files) {
     if (files.length >= 0xFFFF) throw new RangeError('ZIP64 entry counts are unsupported.');
+    const maxZip32Value = 0xFFFFFFFF;
     const crcTable = [];
     for (let n = 0; n < 256; n++) {
         let c = n;
@@ -1315,8 +1316,11 @@ function createZip(files) {
         const nameBytes = enc.encode(f.path.replace(/^\//, ''));
         if (nameBytes.length > 0xFFFF) throw new RangeError('ZIP filename exceeds 65535 UTF-8 bytes.');
         const dataBytes = enc.encode(f.content);
-        const crc = crc32(dataBytes);
         const size = dataBytes.length;
+        if (offset + 30 + nameBytes.length + size >= maxZip32Value) {
+            throw new RangeError('ZIP64 file sizes and offsets are unsupported.');
+        }
+        const crc = crc32(dataBytes);
 
         const lh = new Uint8Array(30 + nameBytes.length);
         const lhView = new DataView(lh.buffer);
@@ -1367,6 +1371,8 @@ function createZip(files) {
         parts.push(cd);
         cdSize += cd.length;
     }
+
+    if (cdOffset + cdSize >= maxZip32Value) throw new RangeError('ZIP64 central directory offsets are unsupported.');
 
     const eocd = new Uint8Array(22);
     const eocdView = new DataView(eocd.buffer);

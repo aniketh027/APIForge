@@ -398,3 +398,11 @@ test('optimizer previews ignore unreadable pass records while retaining valid pa
     assert.match(html, /1 optimization\(s\)/);
     assert.match(html, /Removed duplicates/);
 });
+
+test('the download ZIP rejects sizes that would overflow ZIP32 before calculating a checksum', () => {
+    class SizedEncoder {
+        encode(value) { return value === 'large' ? { length: 0xFFFFFFFF } : new TextEncoder().encode(value); }
+    }
+    const app = browser({ TextEncoder: SizedEncoder });
+    assert.throws(() => app.createZip([{ path: 'entry.txt', content: 'large' }]), /ZIP64 file sizes and offsets/);
+});
