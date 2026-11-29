@@ -453,7 +453,9 @@ function renderSummary(data = {}, target = 'mysql') {
     const filesCount = (data.generatedFiles && Array.isArray(data.generatedFiles))
         ? data.generatedFiles.length
         : 0;
-    const warningsCount = (data.warnings || []).length;
+    const warnings = Array.isArray(data.warnings)
+        ? data.warnings.filter(warning => typeof warning?.message === 'string') : [];
+    const warningsCount = warnings.length;
     const relationshipsCount = Array.isArray(data.ast && data.ast.relations) ? data.ast.relations.length : 0;
     const endpointInfo = getGeneratedEndpointInfo(data.generatedFiles);
     const endpointsValue = endpointInfo.status === 'available' ? endpointInfo.endpoints.length : 'Unavailable';
@@ -476,7 +478,7 @@ function renderSummary(data = {}, target = 'mysql') {
                 <span data-summary-metric="optimizations"><span class="summary-detail-value">${optimizationsCount}</span> ${optimizationsCount === 1 ? 'optimization' : 'optimizations'}</span>
                 ${warningsCount ? `<span class="summary-warning" data-summary-metric="warnings"><span class="summary-detail-value">${warningsCount}</span> ${warningsCount === 1 ? 'warning' : 'warnings'}</span>` : ''}
             </div>
-            ${renderWarnings(data.warnings || [])}
+            ${renderWarnings(warnings)}
         </div>
     `;
 }
@@ -519,7 +521,7 @@ function renderWarnings(warnings) {
             `${frame.line} | ${escapeHtml(frame.text)}${frame.pointer ? `\n${' '.repeat(String(frame.line).length)} | ${escapeHtml(frame.pointer)}` : ''}`
         ).join('\n')}</pre>` : '';
         return `<div class="warning-item">
-            <div class="warning-heading">${escapeHtml(formatPhaseName(warning.phase))} warning
+            <div class="warning-heading">${escapeHtml(formatPhaseName(typeof warning.phase === 'string' ? warning.phase : 'compiler'))} warning
                 <span class="warning-code" title="${escapeHtml(warning.symbol)}">${escapeHtml(warning.code)}</span>
             </div>
             <div class="warning-message">${escapeHtml(warning.message)}</div>

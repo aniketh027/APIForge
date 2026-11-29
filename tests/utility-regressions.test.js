@@ -368,3 +368,17 @@ test('the optimizer preview reports missing output without claiming that optimiz
     assert.doesNotMatch(app.renderOptimizedIR({}), /already optimal|applied/);
     assert.match(app.renderOptimizedIR({ optimizedIR: { instructions: [] } }), /No optimizations required/);
 });
+
+test('summary counts only printable warning entries and retains usable warnings', () => {
+    const content = {};
+    const nodes = { 'dsl-editor': { value: '' }, 'compilation-summary': { classList: { add() {} } }, 'compilation-summary-content': content };
+    const app = browser({
+        document: { getElementById: id => nodes[id], querySelectorAll: () => [], addEventListener() {} },
+        APIForgeSourceFrame: { sourceFrame }
+    });
+    app.renderSummary({ warnings: [null, {}, { phase: 7, message: 'A valid warning' }] });
+    assert.match(content.innerHTML, /">1<\/span> warning/);
+    assert.match(content.innerHTML, /A valid warning/);
+    app.renderSummary({ warnings: 'invalid' });
+    assert.doesNotMatch(content.innerHTML, /data-summary-metric="warnings"/);
+});
