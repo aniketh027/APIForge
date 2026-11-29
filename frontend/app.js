@@ -993,7 +993,8 @@ function highlightSQL(sql) {
         'INTO', 'VALUES', 'SELECT', 'FROM', 'WHERE', 'UPDATE',
         'SET', 'DELETE', 'DEFAULT', 'DATABASE', 'USE',
         'FOREIGN', 'REFERENCES', 'CHECK', 'CASCADE', 'ON', 'AND',
-        'ALTER', 'ADD', 'COLUMN', 'CONSTRAINT'
+        'ALTER', 'ADD', 'COLUMN', 'CONSTRAINT', 'GENERATED', 'BY', 'AS', 'IDENTITY',
+        'SEQUENCE', 'COLLATE', 'BETWEEN'
     ];
     const types = ['INT', 'INTEGER', 'VARCHAR', 'CHAR', 'FLOAT', 'REAL', 'BOOLEAN', 'ENUM', 'TEXT', 'DATE', 'TIMESTAMP', 'TIMESTAMPTZ', 'DATETIME', 'UUID'];
 
