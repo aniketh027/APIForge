@@ -1291,22 +1291,6 @@ async function compile() {
 function createZip(files) {
     if (files.length >= 0xFFFF) throw new RangeError('ZIP64 entry counts are unsupported.');
     const maxZip32Value = 0xFFFFFFFF;
-    const crcTable = [];
-    for (let n = 0; n < 256; n++) {
-        let c = n;
-        for (let k = 0; k < 8; k++) {
-            c = ((c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1));
-        }
-        crcTable[n] = c;
-    }
-    function crc32(buf) {
-        let crc = 0 ^ (-1);
-        for (let i = 0; i < buf.length; i++) {
-            crc = (crc >>> 8) ^ crcTable[(crc ^ buf[i]) & 0xFF];
-        }
-        return (crc ^ (-1)) >>> 0;
-    }
-
     const enc = new TextEncoder();
     const parts = [];
     const cdEntries = [];
@@ -1320,7 +1304,7 @@ function createZip(files) {
         if (offset + 30 + nameBytes.length + size >= maxZip32Value) {
             throw new RangeError('ZIP64 file sizes and offsets are unsupported.');
         }
-        const crc = crc32(dataBytes);
+        const crc = zipCrc32(dataBytes);
 
         const lh = new Uint8Array(30 + nameBytes.length);
         const lhView = new DataView(lh.buffer);
@@ -1387,6 +1371,26 @@ function createZip(files) {
     parts.push(eocd);
 
     return new Blob(parts, { type: 'application/zip' });
+}
+
+const zipCrcTable = (() => {
+    const table = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) {
+            c = ((c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1));
+        }
+        table[n] = c;
+    }
+    return table;
+})();
+
+function zipCrc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+        crc = (crc >>> 8) ^ zipCrcTable[(crc ^ bytes[i]) & 0xFF];
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
 }
 
 function downloadBlob(blob, filename) {

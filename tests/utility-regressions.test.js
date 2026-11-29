@@ -406,3 +406,13 @@ test('the download ZIP rejects sizes that would overflow ZIP32 before calculatin
     const app = browser({ TextEncoder: SizedEncoder });
     assert.throws(() => app.createZip([{ path: 'entry.txt', content: 'large' }]), /ZIP64 file sizes and offsets/);
 });
+
+test('reused ZIP checksum data yields standard CRC32 in local and central headers', async () => {
+    const app = browser();
+    const zip = await app.createZip([{ path: 'empty', content: '' }, { path: 'known', content: '123456789' }]).arrayBuffer();
+    const view = new DataView(zip);
+    assert.equal(view.getUint32(14, true), 0);
+    assert.equal(view.getUint32(35 + 14, true), 0xCBF43926);
+    const central = view.getUint32(zip.byteLength - 6, true);
+    assert.equal(view.getUint32(central + 51 + 16, true), 0xCBF43926);
+});
