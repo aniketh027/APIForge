@@ -838,12 +838,13 @@ function renderSymbolTable(symbolTable) {
 // ═════════════════════════════════════════════════════════════
 
 function renderIR(ir, label) {
-    if (!ir || !ir.instructions || ir.instructions.length === 0) {
+    if (!Array.isArray(ir?.instructions) || ir.instructions.length === 0) {
         return `<p class="output-placeholder">No ${label || 'IR'} to display.</p>`;
     }
 
     let html = '<div class="ir-list">';
     ir.instructions.forEach((inst, i) => {
+        if (!inst) return;
         const num = `<span class="ir-num">${(i + 1).toString().padStart(2, '0')}</span>`;
         if (inst.op === 'CREATE_ENTITY') {
             html += `<div class="ir-instruction">${num}<div class="ir-content"><span class="ir-op">CREATE_ENTITY</span> <span class="ir-entity">${escapeHtml(inst.entity)}</span></div></div>`;

@@ -382,3 +382,10 @@ test('summary counts only printable warning entries and retains usable warnings'
     app.renderSummary({ warnings: 'invalid' });
     assert.doesNotMatch(content.innerHTML, /data-summary-metric="warnings"/);
 });
+
+test('IR previews handle invalid instruction containers and preserve usable instructions', () => {
+    const app = browser();
+    assert.match(app.renderIR({ instructions: {} }, 'IR'), /No IR to display/);
+    const html = app.renderIR({ instructions: [null, { op: 'CREATE_ENTITY', entity: 'Item' }] }, 'IR');
+    assert.match(html, /CREATE_ENTITY.*Item/);
+});
