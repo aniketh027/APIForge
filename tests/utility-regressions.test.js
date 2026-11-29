@@ -389,3 +389,12 @@ test('IR previews handle invalid instruction containers and preserve usable inst
     const html = app.renderIR({ instructions: [null, { op: 'CREATE_ENTITY', entity: 'Item' }] }, 'IR');
     assert.match(html, /CREATE_ENTITY.*Item/);
 });
+
+test('optimizer previews ignore unreadable pass records while retaining valid passes', () => {
+    const html = browser().renderOptimizedIR({
+        optimizedIR: { instructions: [] },
+        optimizations: [null, { pass: 'Prune', description: 'Removed duplicates' }]
+    });
+    assert.match(html, /1 optimization\(s\)/);
+    assert.match(html, /Removed duplicates/);
+});

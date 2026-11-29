@@ -446,9 +446,7 @@ function renderSummary(data = {}, target = 'mysql') {
         });
     }
 
-    const optimizationsCount = (data.optimizations && Array.isArray(data.optimizations))
-        ? data.optimizations.length
-        : 0;
+    const optimizationsCount = optimizationEntries(data.optimizations).length;
 
     const filesCount = (data.generatedFiles && Array.isArray(data.generatedFiles))
         ? data.generatedFiles.length
@@ -529,6 +527,12 @@ function renderWarnings(warnings) {
             ${warning.hint ? `<div class="warning-hint">Hint: ${escapeHtml(warning.hint)}</div>` : ''}
         </div>`;
     }).join('')}</div>`;
+}
+
+function optimizationEntries(entries) {
+    return Array.isArray(entries)
+        ? entries.filter(entry => typeof entry?.pass === 'string' && typeof entry.description === 'string')
+        : [];
 }
 
 function hideSummary() {
@@ -876,11 +880,12 @@ function renderOptimizedIR(data) {
 
     let html = '';
 
-    if (data.optimizations && data.optimizations.length > 0) {
+    const optimizations = optimizationEntries(data.optimizations);
+    if (optimizations.length > 0) {
         const origCount = Array.isArray(data.ir?.instructions) ? data.ir.instructions.length : '?';
         const optCount = data.optimizedIR.instructions.length;
-        html += `<div class="ir-summary">✓ ${data.optimizations.length} optimization(s) applied — instructions: ${origCount} → ${optCount}</div>`;
-        data.optimizations.forEach(opt => {
+        html += `<div class="ir-summary">✓ ${optimizations.length} optimization(s) applied — instructions: ${origCount} → ${optCount}</div>`;
+        optimizations.forEach(opt => {
             html += `<div class="ir-summary">${escapeHtml(opt.pass)}: ${escapeHtml(opt.description)}</div>`;
         });
     } else {

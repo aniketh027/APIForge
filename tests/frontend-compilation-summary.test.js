@@ -279,7 +279,7 @@ async function main() {
             assert.equal(await metric('endpoints').locator('.summary-value').textContent(), value);
             assert.equal((await page.locator('#output-endpoints').textContent()).trim(), placeholder);
         }
-        await fixture({ ast: { entities: [{ fields: [{}] }], relations: [{}] }, optimizations: [{}],
+        await fixture({ ast: { entities: [{ fields: [{}] }], relations: [{}] }, optimizations: [null, { pass: 'Fixture pass', description: 'Fixture change' }],
             warnings: [], generatedFiles: [{ path: 'swagger.json', content: JSON.stringify({ paths: {
                 '/only': { parameters: [], summary: 'ignore', get: {} },
                 'not/a/path': { get: {} }, '/invalid': { get: null, post: [] }
