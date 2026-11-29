@@ -37,6 +37,17 @@ function levenshtein(a, b) {
     a = String(a);
     b = String(b);
 
+    let start = 0;
+    let aEnd = a.length;
+    let bEnd = b.length;
+    while (start < aEnd && start < bEnd && a[start] === b[start]) start++;
+    while (aEnd > start && bEnd > start && a[aEnd - 1] === b[bEnd - 1]) {
+        aEnd--;
+        bEnd--;
+    }
+    a = a.slice(start, aEnd);
+    b = b.slice(start, bEnd);
+
     if (b.length > a.length) [a, b] = [b, a];
     const m = a.length;
     const n = b.length;

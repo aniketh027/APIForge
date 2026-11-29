@@ -424,3 +424,11 @@ test('SQL previews highlight generated identity and collation syntax', () => {
     }
     assert.ok(html.includes('&quot;IDENTITY&quot;'));
 });
+
+test('edit distance removes common ends without dropping changes or boundary insertions', () => {
+    const start = 'prefix'.repeat(10000);
+    const end = 'suffix'.repeat(10000);
+    assert.equal(levenshtein(start + 'xy' + end, start + 'q' + end), 2);
+    assert.equal(levenshtein(start + end, start + '!' + end), 1);
+    assert.equal(levenshtein(start + end, start + end), 0);
+});
