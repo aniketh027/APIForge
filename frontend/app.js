@@ -173,11 +173,18 @@ async function startLive() {
     liveState = 'Starting…'; liveMessage = ''; renderLiveUI();
     try {
         const data = await liveCall('start', { source, target });
+        const sessionId = typeof data.sessionId === 'string' && data.sessionId.trim() ? data.sessionId : null;
+        const expiresAt = typeof data.expiresAt === 'string' ? Date.parse(data.expiresAt) : NaN;
         if (revision !== liveRevision || !liveCurrent()) {
-            await liveCall('stop', { sessionId: data.sessionId }).catch(() => {}); return;
+            if (sessionId) await liveCall('stop', { sessionId }).catch(() => {});
+            return;
         }
-        liveSessionId = data.sessionId; liveState = 'Running'; renderLiveUI();
-        const remaining = Date.parse(data.expiresAt) - Date.now();
+        if (!sessionId || !Number.isFinite(expiresAt)) {
+            if (sessionId) void liveCall('stop', { sessionId }).catch(() => {});
+            throw new Error('The live API returned incomplete session details.');
+        }
+        liveSessionId = sessionId; liveState = 'Running'; renderLiveUI();
+        const remaining = expiresAt - Date.now();
         liveExpiryTimer = setTimeout(() => invalidateLive('Live session stopped or expired. Start again.'), Math.max(0, remaining));
     } catch (error) {
         if (revision !== liveRevision) return;

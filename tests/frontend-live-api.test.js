@@ -14,7 +14,7 @@ async function main() {
         browser = await chromium.launch({ headless: true, ...(process.env.APIFORGE_BROWSER_EXECUTABLE ? { executablePath: process.env.APIFORGE_BROWSER_EXECUTABLE } : {}) });
         const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
         const errors = [], calls = []; page.on('pageerror', error => errors.push(error.message));
-        let holdRequest = false, releaseRequest;
+        let holdRequest = false, releaseRequest, malformedStart = false;
         let startError, requestError, responseStatus = 200, responseBody = { data: [{ name: 'Demo User' }] }, holdStart, releaseStart, sequence = 0;
         await page.route('**/api/live/*', async route => {
             const action = route.request().url().split('/').at(-1);
@@ -24,6 +24,7 @@ async function main() {
                 assert.deepEqual(Object.keys(body).sort(), ['source', 'target']);
                 if (holdStart) { await new Promise(resolve => { releaseStart = resolve; }); holdStart = false; }
                 if (startError) return route.fulfill({ status: 403, json: { success: false, code: startError, error: startError === 'LIVE_DISABLED' ? 'Live API runner is disabled.' : 'The generated API could not start.' } });
+                if (malformedStart) return route.fulfill({ json: { success: true, expiresAt: 'unknown' } });
                 return route.fulfill({ json: { success: true, sessionId: String(++sequence).padStart(64, '0'), target: body.target, expiresAt: new Date(Date.now() + 900000).toISOString() } });
             }
             if (action === 'request') {
@@ -71,7 +72,12 @@ async function main() {
         assert.equal(data.success, true); assert.match(await pane.textContent(), /MySQL · 5 generated endpoints/); assert.equal(liveCount('start'), 0);
         startError = 'LIVE_DISABLED'; await pane.locator('#live-start').click(); await until(async () => (await pane.textContent()).includes('Live API runner is disabled.'));
         startError = 'LIVE_START_FAILED'; await pane.locator('#live-start').click(); await until(async () => (await pane.textContent()).includes('could not start'));
-        startError = null; await start();
+        startError = null;
+        malformedStart = true;
+        await pane.locator('#live-start').click();
+        await until(async () => (await pane.textContent()).includes('incomplete session details'));
+        assert.equal(await pane.locator('#live-stop').count(), 0);
+        malformedStart = false; await start();
         const spec = JSON.parse(data.generatedFiles.find(file => file.path === 'swagger.json').content);
         const expected = []; for (const [path, item] of Object.entries(spec.paths)) for (const method of ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS', 'HEAD', 'TRACE']) if (item[method.toLowerCase()]) expected.push(method + ' ' + path);
         assert.deepEqual(await pane.locator('#live-endpoint option').allTextContents(), expected);
