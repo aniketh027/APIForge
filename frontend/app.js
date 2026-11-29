@@ -224,9 +224,13 @@ async function sendLive() {
         status.textContent = 'HTTP ' + data.status + (phrases[data.status] ? ' ' + phrases[data.status] : '') + (typeof data.durationMs === 'number' ? ' · ' + data.durationMs + ' ms' : '');
         const headers = document.createElement('pre'); headers.className = 'live-response-headers';
         headers.textContent = Object.entries(data.headers || {}).map(([name, value]) => name + ': ' + value).join('\n');
-        const content = document.createElement('pre'); content.className = 'live-response-body';
-        content.textContent = typeof data.body === 'string' ? data.body : JSON.stringify(data.body, null, 2);
-        response.append(status, headers, content);
+        response.append(status, headers);
+        if (![204, 205, 304].includes(data.status) && data.body !== undefined) {
+            const content = document.createElement('pre');
+            content.className = 'live-response-body';
+            content.textContent = typeof data.body === 'string' ? data.body : JSON.stringify(data.body, null, 2);
+            response.append(content);
+        }
     } catch (error) {
         if (revision !== liveRevision) return;
         if (error.code === 'LIVE_SESSION_INVALID') {

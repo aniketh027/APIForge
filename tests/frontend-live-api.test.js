@@ -96,6 +96,9 @@ async function main() {
         assert.equal(calls.filter(call => call.action === 'request').at(-1).body.path, '/users/a%26b?limit=20&page=1');
         assert(!Object.hasOwn(calls.filter(call => call.action === 'request').at(-1).body, 'body'));
         assert.match(await pane.locator('#live-response').textContent(), /HTTP 404 Not Found/);
+        responseStatus = 204; responseBody = null; await send();
+        assert.match(await pane.locator('#live-response').textContent(), /HTTP 204 No Content/);
+        assert.equal(await pane.locator('.live-response-body').count(), 0);
         responseStatus = 400; responseBody = { error: 'Rejected value' }; await send(); assert.match(await pane.locator('#live-response').textContent(), /HTTP 400 Bad Request/);
         for (const header of ['x-total-count: 1', 'x-page: 1', 'x-limit: 20', 'x-total-pages: 1']) assert((await pane.locator('.live-response-headers').textContent()).includes(header));
         holdRequest = true;
