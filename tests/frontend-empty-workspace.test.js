@@ -220,6 +220,9 @@ async function main() {
         await assertInvalidated('Source changed');
         assert.equal(await page.locator('#line-numbers > div').count(), (await editor.inputValue()).split('\n').length);
         await editor.fill(LIBRARY_SOURCE); await editor.focus();
+        await editor.dispatchEvent('keydown', { key: 'Enter', ctrlKey: true, repeat: true });
+        assert.equal(await page.evaluate(() => isCompiling), false);
+        await assertInvalidated('Source changed');
         const shortcut = page.waitForResponse(response => response.url().endsWith('/api/compile'));
         await page.keyboard.press('Control+Enter'); assert.equal((await (await shortcut).json()).success, true);
         await page.waitForFunction(() => !document.getElementById('compile-btn').disabled);

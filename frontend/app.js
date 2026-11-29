@@ -1499,7 +1499,7 @@ document.addEventListener('DOMContentLoaded', () => {
     editor.addEventListener('keydown', (e) => {
         if (!e.isComposing && (e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
-            compile();
+            if (!e.repeat) compile();
         }
     });
 
