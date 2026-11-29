@@ -214,10 +214,11 @@ async function sendLive() {
     send.disabled = true;
     endpoint.disabled = true;
     document.getElementById('live-status').textContent = 'Sending…'; message.textContent = '';
+    const response = document.getElementById('live-response');
+    response.replaceChildren();
     try {
         const data = await liveCall('request', { sessionId, method: entry.method, path, ...(body !== undefined ? { body } : {}) });
         if (revision !== liveRevision || sessionId !== liveSessionId) return;
-        const response = document.getElementById('live-response'); response.replaceChildren();
         const status = document.createElement('strong');
         const phrases = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 404: 'Not Found', 409: 'Conflict', 500: 'Internal Server Error', 503: 'Service Unavailable' };
         status.textContent = 'HTTP ' + data.status + (phrases[data.status] ? ' ' + phrases[data.status] : '') + (typeof data.durationMs === 'number' ? ' · ' + data.durationMs + ' ms' : '');

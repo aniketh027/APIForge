@@ -102,6 +102,7 @@ async function main() {
         await pane.locator('#live-send').click();
         await until(() => releaseRequest);
         assert.equal(await pane.locator('#live-endpoint').isDisabled(), true);
+        assert.equal(await pane.locator('#live-response').textContent(), '');
         releaseRequest();
         await until(async () => !await pane.locator('#live-endpoint').isDisabled());
         await choose('GET', '/users');
