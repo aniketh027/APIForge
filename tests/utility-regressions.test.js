@@ -139,6 +139,8 @@ test('suggestions retain ordering and threshold behavior with length pruning', (
         }
     }
     assert.equal(suggestClosest('ab',['ac','ad'],1), 'ac');
+    assert.equal(suggestClosest('ab',['ac','abcdef','ab','cd'],2), 'ab');
+    assert.equal(suggestClosest('ab',['ab','ac'],-1), null);
     assert.equal(suggestClosest('ab',['a'.repeat(1000000)],2), null);
 });
 

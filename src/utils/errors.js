@@ -101,8 +101,9 @@ function suggestClosest(word, candidates, maxDistance = 2) {
 
     for (const candidate of candidates) {
         if (typeof word === 'string' && typeof candidate === 'string' &&
-            Math.abs(word.length - candidate.length) > maxDistance) continue;
+            Math.abs(word.length - candidate.length) > Math.min(maxDistance, bestDist - 1)) continue;
         const dist = levenshtein(word, candidate);
+        if (dist === 0) return dist <= maxDistance ? candidate : null;
         if (dist < bestDist) {
             bestDist = dist;
             best = candidate;
