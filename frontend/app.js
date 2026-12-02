@@ -999,13 +999,14 @@ function highlightSQL(sql) {
     const types = ['INT', 'INTEGER', 'VARCHAR', 'CHAR', 'FLOAT', 'REAL', 'BOOLEAN', 'ENUM', 'TEXT', 'DATE', 'TIMESTAMP', 'TIMESTAMPTZ', 'DATETIME', 'UUID'];
 
     // Tokenize original text once so keywords cannot rewrite strings or markup.
-    const tokens = /(--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\b[A-Z_][A-Z_0-9]*\b)/g;
+    const tokens = /(--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\b[A-Z_][A-Z_0-9]*\b)/gi;
     let result = '', offset = 0;
     for (const match of sql.matchAll(tokens)) {
         result += escapeHtml(sql.slice(offset, match.index));
         const token = match[0];
+        const upper = token.toUpperCase();
         const style = token.startsWith('--') || token.startsWith('/*') ? 'sql-comment'
-            : keywords.includes(token) ? 'sql-keyword' : types.includes(token) ? 'sql-type' : null;
+            : keywords.includes(upper) ? 'sql-keyword' : types.includes(upper) ? 'sql-type' : null;
         const escaped = escapeHtml(token);
         result += style ? `<span class="${style}">${escaped}</span>` : escaped;
         offset = match.index + token.length;

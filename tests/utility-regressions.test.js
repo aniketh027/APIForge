@@ -448,3 +448,10 @@ test('diagnostic excerpts strip CRLF only from the displayed lines and keep care
         {line:2,text:'\tsecond',pointer:'\t^^^^^^'}, {line:3,text:'third',pointer:'^^'}
     ]);
 });
+
+test('SQL styling is case insensitive and keeps the original spelling', () => {
+    const html = browser().highlightSQL('create TABLE item (a Integer DEFAULT \'null\')');
+    assert.match(html, /class="sql-keyword">create</);
+    assert.match(html, /class="sql-type">Integer</);
+    assert.ok(html.includes("'null'"));
+});
