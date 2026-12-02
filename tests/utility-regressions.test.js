@@ -455,3 +455,9 @@ test('SQL styling is case insensitive and keeps the original spelling', () => {
     assert.match(html, /class="sql-type">Integer</);
     assert.ok(html.includes("'null'"));
 });
+
+test('ZIP export rejects duplicate normalized names and unnamed files', () => {
+    const app = browser();
+    assert.throws(() => app.createZip([{path:'a.txt',content:'one'}, {path:'/a.txt',content:'two'}]), /distinct nonempty names/);
+    assert.throws(() => app.createZip([{path:'/',content:'one'}]), /distinct nonempty names/);
+});

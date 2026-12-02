@@ -1303,10 +1303,14 @@ function createZip(files) {
     const enc = new TextEncoder();
     const parts = [];
     const cdEntries = [];
+    const entryNames = new Set();
     let offset = 0;
 
     for (const f of files) {
-        const nameBytes = enc.encode(f.path.replace(/^\//, ''));
+        const name = f.path.replace(/^\//, '');
+        if (!name || entryNames.has(name)) throw new RangeError('ZIP entries require distinct nonempty names.');
+        entryNames.add(name);
+        const nameBytes = enc.encode(name);
         if (nameBytes.length > 0xFFFF) throw new RangeError('ZIP filename exceeds 65535 UTF-8 bytes.');
         const dataBytes = enc.encode(f.content);
         const size = dataBytes.length;
