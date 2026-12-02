@@ -14,7 +14,7 @@ async function main() {
         browser = await chromium.launch({ headless: true, ...(process.env.APIFORGE_BROWSER_EXECUTABLE ? { executablePath: process.env.APIFORGE_BROWSER_EXECUTABLE } : {}) });
         const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
         const errors = [], calls = []; page.on('pageerror', error => errors.push(error.message));
-        let holdRequest = false, releaseRequest, malformedStart = false;
+        let holdRequest = false, releaseRequest, malformedStart = false, stopError = false;
         let startError, requestError, responseStatus = 200, responseBody = { data: [{ name: 'Demo User' }] }, holdStart, releaseStart, sequence = 0;
         await page.route('**/api/live/*', async route => {
             const action = route.request().url().split('/').at(-1);
@@ -36,6 +36,7 @@ async function main() {
                 return route.fulfill({ json: { success: true, status: responseStatus, headers: { 'content-type': 'application/json',
                     'x-total-count': '1', 'x-page': '1', 'x-limit': '20', 'x-total-pages': '1' }, body: responseBody, durationMs: 12 } });
             }
+            if (action === 'stop' && stopError) return route.fulfill({ status: 503, json: { success: false } });
             return route.fulfill({ json: { success: true } });
         });
         await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
@@ -121,6 +122,12 @@ async function main() {
         await pane.locator('#live-query').fill(''); requestError = 'LIVE_REQUEST_FAILED'; await send(); assert.match(await pane.locator('#live-message').textContent(), /request failed/);
         requestError = 'LIVE_SESSION_INVALID'; await pane.locator('#live-send').click(); await until(async () => !await pane.locator('#live-stop').count());
         assert.match(await pane.locator('#live-status').textContent(), /expired/); requestError = null;
+        await start();
+        stopError = true;
+        await pane.locator('#live-stop').click();
+        await until(async () => (await pane.locator('#live-status').textContent()) === 'Stop unconfirmed');
+        assert.match(await pane.locator('#live-message').textContent(), /did not confirm/);
+        stopError = false;
         await start(); await stop();
         await start(); let stops = liveCount('stop'); await editor.fill(SIMPLE + '\nemail STRING'); await until(() => liveCount('stop') > stops);
         await tab.click(); assert.equal(await pane.locator('#live-start').count(), 0); assert.match(await pane.textContent(), /Compile successfully/);

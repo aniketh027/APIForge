@@ -103,9 +103,15 @@ function invalidateLive(message = '') {
     liveState = sessionId ? 'Stopping…' : 'Not running';
     liveMessage = message;
     renderLiveUI();
-    if (sessionId) liveCall('stop', { sessionId }).catch(() => {}).finally(() => {
+    if (sessionId) liveCall('stop', { sessionId }).then(() => {
         if (revision !== liveRevision) return;
-        liveState = 'Stopped / expired'; renderLiveUI();
+        liveState = 'Stopped / expired';
+        renderLiveUI();
+    }).catch(() => {
+        if (revision !== liveRevision) return;
+        liveState = 'Stop unconfirmed';
+        liveMessage = 'The server did not confirm that the live API stopped.';
+        renderLiveUI();
     });
 }
 
