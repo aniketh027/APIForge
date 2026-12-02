@@ -148,6 +148,8 @@ function renderLiveUI() {
         pane.querySelector('#live-endpoint').addEventListener('change', event => {
             liveSelectedEndpoint = Number(event.target.value);
             renderLiveParameters();
+            document.getElementById('live-query').value = '';
+            document.getElementById('live-body').value = '{}';
             document.getElementById('live-response').replaceChildren();
             document.getElementById('live-message').textContent = '';
             document.getElementById('live-status').textContent = 'Running';

@@ -88,7 +88,10 @@ async function main() {
         await pane.locator('#live-body').fill('{"name":"Demo User"}'); responseStatus = 201; await send();
         assert.match(await pane.locator('#live-response').textContent(), /HTTP 201 Created/); assert.match(await pane.locator('#live-response').textContent(), /12 ms/);
         assert.deepEqual(calls.filter(call => call.action === 'request').at(-1).body.body, { name: 'Demo User' });
+        await pane.locator('#live-query').fill('limit=1');
         await choose('GET', '/users/{id}'); assert.equal(await pane.locator('#live-body').isVisible(), false);
+        assert.equal(await pane.locator('#live-query').inputValue(), '');
+        assert.equal(await pane.locator('#live-body').inputValue(), '{}');
         const noParameter = liveCount('request'); await pane.locator('#live-send').click(); assert.equal(liveCount('request'), noParameter);
         assert.match(await pane.locator('#live-message').textContent(), /Enter path parameter: id/);
         await page.getByLabel('Path parameter: id', { exact: true }).fill('a&b'); await pane.locator('#live-query').fill('?limit=20&page=1');
