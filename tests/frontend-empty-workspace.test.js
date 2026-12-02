@@ -215,6 +215,10 @@ async function main() {
             console.log('PASS: ' + target + ' generic Professor and Library domains, inspectors, Live readiness, download and corrected ZIP metadata with frozen payload bytes');
         }
 
+        for (const [phase, output] of Object.entries({ lexer: 'tokens', parser: 'ast', semantic: 'symboltable', ir: 'ir', optimizer: 'optimized-ir', codegen: 'sql' })) {
+            assert.equal(await page.locator('#status-' + phase).getAttribute('aria-controls'), 'output-' + output);
+        }
+
         // Programmatic Tab insertion must invalidate just like ordinary typing.
         await editor.focus(); await page.keyboard.press('Tab');
         await assertInvalidated('Source changed');
