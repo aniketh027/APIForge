@@ -434,3 +434,10 @@ test('edit distance removes common ends without dropping changes or boundary ins
     assert.equal(levenshtein(start + end, start + '!' + end), 1);
     assert.equal(levenshtein(start + end, start + end), 0);
 });
+
+test('phase labels stay readable when an optional phase is not a string', () => {
+    const app = browser();
+    assert.equal(app.formatPhaseName(42), 'Compiler');
+    assert.equal(app.formatPhaseName(''), 'Compiler');
+    assert.equal(app.formatPhaseName('codegen'), 'CodeGen');
+});
