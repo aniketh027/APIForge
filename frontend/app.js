@@ -1175,12 +1175,14 @@ function clearAll() {
 // COMPILE (TASK 1, 2, 3, 5, 6)
 // ═════════════════════════════════════════════════════════════
 
+class InvalidCompilerResponse extends Error {}
+
 async function readCompilerResponse(response) {
-    const data = await response.json();
+    const data = await response.json().catch(() => null);
     if (typeof data?.success !== 'boolean'
         || (data.success && (!response.ok || !Array.isArray(data.generatedFiles)
             || data.generatedFiles.some(file => !file || typeof file.path !== 'string' || typeof file.content !== 'string')))) {
-        throw new Error('Invalid compiler response.');
+        throw new InvalidCompilerResponse('Invalid compiler response.');
     }
     return data;
 }
@@ -1283,8 +1285,12 @@ async function compile() {
         if (revision !== targetRevision || source !== editor.value || target !== selectedTarget) return;
         setCompilerAvailability(false);
         hideSummary();
-        showError('network', [{ message: 'Failed to connect to the compiler server. Make sure it is running.' }]);
-        resetOutputPanes('Compiler unavailable', 'No output was produced because the compiler server could not be reached.');
+        const invalidResponse = err instanceof InvalidCompilerResponse;
+        const message = invalidResponse
+            ? 'The compiler returned an invalid response. Try compiling again.'
+            : 'Failed to connect to the compiler server. Make sure it is running.';
+        showError(invalidResponse ? 'compiler' : 'network', [{ message }]);
+        resetOutputPanes('Compiler unavailable', message);
         if (pipelineState) pipelineState.textContent = 'Compiler unavailable';
     } finally {
         isCompiling = false;

@@ -273,6 +273,11 @@ async function main() {
         await page.waitForFunction(() => lastCompileResult?.generatedFiles.length === 0);
         assert.equal(await page.locator('#download-btn').isVisible(), false);
 
+        await page.route('**/api/compile', route => route.fulfill({ body: 'unreadable response' }), { times: 1 });
+        await compile.click();
+        await page.waitForFunction(() => !document.getElementById('compile-btn').disabled);
+        assert.match(await page.locator('#error-panel').textContent(), /compiler returned an invalid response/);
+
         // A broken preview must not publish a successful compilation to the Live API pane.
         await page.route('**/api/compile', async route => {
             const response = await route.fetch();
