@@ -461,3 +461,10 @@ test('ZIP export rejects duplicate normalized names and unnamed files', () => {
     assert.throws(() => app.createZip([{path:'a.txt',content:'one'}, {path:'/a.txt',content:'two'}]), /distinct nonempty names/);
     assert.throws(() => app.createZip([{path:'/',content:'one'}]), /distinct nonempty names/);
 });
+
+test('dedicated generated file previews handle absent or incomplete file lists', () => {
+    const app = browser();
+    assert.match(app.renderSQL(null), /No SQL generated/);
+    assert.match(app.renderSwagger([null]), /No Swagger spec generated/);
+    assert.match(app.renderSQL([null, { path: 'database/schema.sql', content: 'SELECT 1;' }]), /SELECT/);
+});

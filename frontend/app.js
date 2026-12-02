@@ -490,9 +490,12 @@ function renderSummary(data = {}, target = 'mysql') {
 }
 
 // Shared pure OpenAPI extraction; no source parsing or route-generation assumptions.
+function findGeneratedFile(files, path) {
+    return Array.isArray(files) ? files.find(file => file?.path === path) : undefined;
+}
+
 function getGeneratedEndpointInfo(files) {
-    const swaggerFile = Array.isArray(files)
-        ? files.find(file => file && file.path === 'swagger.json') : null;
+    const swaggerFile = findGeneratedFile(files, 'swagger.json');
     if (!swaggerFile) return { status: 'missing', endpoints: [] };
 
     const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -978,7 +981,7 @@ async function copyGeneratedCode(button) {
 }
 
 function renderSQL(files) {
-    const sqlFile = files.find(f => f.path === 'database/schema.sql');
+    const sqlFile = findGeneratedFile(files, 'database/schema.sql');
     if (!sqlFile) return '<p class="output-placeholder">No SQL generated.</p>';
 
     const highlighted = highlightSQL(sqlFile.content);
@@ -1094,7 +1097,7 @@ function renderEndpoints(files) {
 // ═════════════════════════════════════════════════════════════
 
 function renderSwagger(files) {
-    const swaggerFile = files.find(f => f.path === 'swagger.json');
+    const swaggerFile = findGeneratedFile(files, 'swagger.json');
     if (!swaggerFile) return '<p class="output-placeholder">No Swagger spec generated.</p>';
 
     let content = swaggerFile.content;
