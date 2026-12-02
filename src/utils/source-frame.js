@@ -2,7 +2,7 @@
     // Columns count UTF-16 code units, as in the lexer. End positions are exclusive.
     function sourceFrame(source, location) {
         if (typeof source !== 'string' || !location || !Number.isInteger(location.line) || location.line < 1) return [];
-        const lines = source.replace(/^\uFEFF/, '').split('\n').map(line => line.replace(/\r$/, ''));
+        const lines = source.replace(/^\uFEFF/, '').split('\n');
         if (location.line > lines.length) return [];
         const hasColumn = Number.isInteger(location.column) && location.column > 0;
         const hasRange = hasColumn && Number.isInteger(location.endLine) && Number.isInteger(location.endColumn) &&
@@ -12,7 +12,7 @@
             ? location.endLine - 1 : hasRange ? location.endLine : location.line;
         const frames = [];
         for (let line = location.line; line <= end; line++) {
-            const text = lines[line - 1];
+            const text = lines[line - 1].replace(/\r$/, '');
             const start = line === location.line ? Math.min(location.column - 1, text.length) : 0;
             const finish = hasRange ? (line === location.endLine ? Math.min(location.endColumn - 1, text.length) : text.length) : start + 1;
             // Preserve tabs in the prefix so caret alignment matches the source.

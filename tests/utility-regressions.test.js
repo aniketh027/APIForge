@@ -441,3 +441,10 @@ test('phase labels stay readable when an optional phase is not a string', () => 
     assert.equal(app.formatPhaseName(''), 'Compiler');
     assert.equal(app.formatPhaseName('codegen'), 'CodeGen');
 });
+
+test('diagnostic excerpts strip CRLF only from the displayed lines and keep caret spacing', () => {
+    const frames = sourceFrame('\uFEFFfirst\r\n\tsecond\r\nthird\r\n', {line:2,column:2,endLine:3,endColumn:3});
+    assert.deepEqual(frames, [
+        {line:2,text:'\tsecond',pointer:'\t^^^^^^'}, {line:3,text:'third',pointer:'^^'}
+    ]);
+});
