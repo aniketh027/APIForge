@@ -234,6 +234,9 @@ async function sendLive() {
     try {
         const data = await liveCall('request', { sessionId, method: entry.method, path, ...(body !== undefined ? { body } : {}) });
         if (revision !== liveRevision || sessionId !== liveSessionId) return;
+        if (!Number.isInteger(data.status) || data.status < 100 || data.status > 599) {
+            throw new Error('The live API returned an invalid HTTP status.');
+        }
         const status = document.createElement('strong');
         const phrases = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 404: 'Not Found', 409: 'Conflict', 500: 'Internal Server Error', 503: 'Service Unavailable' };
         status.textContent = 'HTTP ' + data.status + (phrases[data.status] ? ' ' + phrases[data.status] : '') + (typeof data.durationMs === 'number' ? ' · ' + data.durationMs + ' ms' : '');

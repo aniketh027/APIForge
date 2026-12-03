@@ -108,6 +108,9 @@ async function main() {
         assert.equal(calls.filter(call => call.action === 'request').at(-1).body.path, '/users/a%26b?limit=20&page=1');
         assert(!Object.hasOwn(calls.filter(call => call.action === 'request').at(-1).body, 'body'));
         assert.match(await pane.locator('#live-response').textContent(), /HTTP 404 Not Found/);
+        responseStatus = '200'; await send();
+        assert.match(await pane.locator('#live-message').textContent(), /invalid HTTP status/);
+        assert.equal(await pane.locator('#live-response').textContent(), '');
         responseStatus = 204; responseBody = null; await send();
         assert.match(await pane.locator('#live-response').textContent(), /HTTP 204 No Content/);
         assert.equal(await pane.locator('.live-response-body').count(), 0);
