@@ -470,7 +470,7 @@ function renderSummary(data = {}, target = 'mysql') {
         ? data.generatedFiles.length
         : 0;
     const warnings = Array.isArray(data.warnings)
-        ? data.warnings.filter(warning => typeof warning?.message === 'string') : [];
+        ? data.warnings.filter(warning => typeof warning?.message === 'string' && warning.message.trim()) : [];
     const warningsCount = warnings.length;
     const relationshipsCount = Array.isArray(data.ast && data.ast.relations) ? data.ast.relations.length : 0;
     const endpointInfo = getGeneratedEndpointInfo(data.generatedFiles);

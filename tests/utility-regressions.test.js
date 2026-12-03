@@ -372,7 +372,7 @@ test('the optimizer preview reports missing output without claiming that optimiz
     assert.match(app.renderOptimizedIR({ optimizedIR: { instructions: [] } }), /No optimizations required/);
 });
 
-test('summary counts only printable warning entries and retains usable warnings', () => {
+test('summary omits blank warnings while retaining usable warnings', () => {
     const content = {};
     const nodes = { 'dsl-editor': { value: '' }, 'compilation-summary': { classList: { add() {} } }, 'compilation-summary-content': content };
     const app = browser({
@@ -384,6 +384,16 @@ test('summary counts only printable warning entries and retains usable warnings'
     assert.match(content.innerHTML, /A valid warning/);
     app.renderSummary({ warnings: 'invalid' });
     assert.doesNotMatch(content.innerHTML, /data-summary-metric="warnings"/);
+});
+
+test('blank warning messages do not create a warning metric or warning cards', () => {
+    const summary = { classList: { add() {} } }, content = {};
+    const app = browser({document: {
+        getElementById: id => ({'compilation-summary':summary,'compilation-summary-content':content})[id],
+        querySelectorAll: () => [], addEventListener() {}
+    }});
+    app.renderSummary({warnings:[{message:''},{message:'   '}]});
+    assert.doesNotMatch(content.innerHTML, /summary-warning|warning-list/);
 });
 
 test('IR previews handle invalid instruction containers and preserve usable instructions', () => {
