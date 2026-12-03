@@ -1497,6 +1497,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (tabId) switchTab(tabId);
         });
         btn.addEventListener('keydown', (event) => {
+            if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
             if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
             event.preventDefault();
             const tabs = Array.from(document.querySelectorAll('.tab-btn'));

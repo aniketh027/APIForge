@@ -58,6 +58,19 @@ async function main() {
         assert.equal(await page.locator('#line-numbers > div').count(), 1);
         assert.equal(await page.locator('#editor-highlights > div').count(), 1);
         await assertInvalidated('No compilation yet');
+        const tokensTab = page.locator('#tab-tokens');
+        await tokensTab.focus();
+        for (const modifier of ['altKey', 'ctrlKey', 'metaKey', 'shiftKey', 'isComposing']) {
+            const defaultAllowed = await tokensTab.evaluate((tab, key) => tab.dispatchEvent(
+                new KeyboardEvent('keydown', { key: 'ArrowRight', [key]: true, cancelable: true, bubbles: true })
+            ), modifier);
+            assert.equal(defaultAllowed, true, modifier);
+            assert.equal(await tokensTab.getAttribute('aria-selected'), 'true');
+        }
+        await page.keyboard.press('ArrowRight');
+        assert.equal(await page.locator('#tab-ast').getAttribute('aria-selected'), 'true');
+        await page.keyboard.press('Home');
+        assert.equal(await tokensTab.getAttribute('aria-selected'), 'true');
         await page.waitForLoadState('networkidle');
         assert.deepEqual(requests, [], 'Startup never invokes the compiler');
         assert.equal(await targetButtons.mysql.getAttribute('aria-pressed'), 'true');
