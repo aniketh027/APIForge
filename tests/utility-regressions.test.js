@@ -463,6 +463,11 @@ test('ZIP export rejects duplicate normalized names and unnamed files', () => {
     assert.throws(() => app.createZip([{path:'/',content:'one'}]), /distinct nonempty names/);
 });
 
+test('ZIP names that encode to identical Unicode bytes cannot coexist', () => {
+    const app = browser();
+    assert.throws(() => app.createZip([{path:'a\uD800.txt',content:''},{path:'a\uFFFD.txt',content:''}]), /distinct nonempty names/);
+});
+
 test('dedicated generated file previews handle absent or incomplete file lists', () => {
     const app = browser();
     assert.match(app.renderSQL(null), /No SQL generated/);

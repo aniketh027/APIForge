@@ -1326,7 +1326,8 @@ function createZip(files) {
     let offset = 0;
 
     for (const f of files) {
-        const name = f.path.replace(/^\//, '');
+        // TextEncoder replaces lone surrogates, so check uniqueness using those same names.
+        const name = f.path.replace(/^\//, '').toWellFormed();
         if (!name || entryNames.has(name)) throw new RangeError('ZIP entries require distinct nonempty names.');
         entryNames.add(name);
         const nameBytes = enc.encode(name);
