@@ -285,6 +285,7 @@ test('compiler failures can display a top-level error without diagnostic arrays'
     assert.equal(app.compilerErrors({ error: '   ' })[0].message, 'Unknown compilation error.');
     assert.equal(app.compilerErrors({ diagnostics: [null, {}], errors: [null], error: 'Try again.' })[0].message, 'Try again.');
     assert.equal(app.compilerErrors({ diagnostics: [null, { message: 'Valid diagnostic' }] }).length, 1);
+    assert.equal(app.compilerErrors({ diagnostics: [{ message: '  ' }], errors: [{ message: 'Legacy detail' }] })[0].message, 'Legacy detail');
 });
 
 test('refreshing the editor line numbers and highlights restores the editor scroll position', () => {

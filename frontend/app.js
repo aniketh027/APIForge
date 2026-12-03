@@ -568,7 +568,7 @@ function hideSummary() {
 
 function compilerErrors(data) {
     if (Array.isArray(data.diagnostics)) {
-        const diagnostics = data.diagnostics.filter(diagnostic => typeof diagnostic?.message === 'string');
+        const diagnostics = data.diagnostics.filter(diagnostic => typeof diagnostic?.message === 'string' && diagnostic.message.trim());
         if (diagnostics.length) return diagnostics.map(diagnostic => ({ diagnostic }));
     }
     if (Array.isArray(data.errors)) {
