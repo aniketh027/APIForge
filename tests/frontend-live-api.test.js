@@ -181,7 +181,12 @@ async function main() {
         }
         for (const id of ['diagram', 'endpoints', 'api', 'swagger']) { await page.locator('#tab-' + id).click(); assert(await page.locator('#output-' + id).isVisible()); }
         assert(await page.locator('#compilation-summary').isVisible());
-        await tab.click(); stops = liveCount('stop'); await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide'))); await until(() => liveCount('stop') > stops);
+        await tab.click(); stops = liveCount('stop');
+        await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true })));
+        await until(() => liveCount('stop') > stops);
+        assert.equal(await pane.locator('#live-send').count(), 0);
+        await until(async () => await pane.locator('#live-status').textContent() === 'Stopped / expired');
+        assert.equal(await pane.locator('#live-start').isEnabled(), true);
         assert.deepEqual(errors, []);
         console.log('PASS Live API browser: compiler/OpenAPI oracle, explicit start, all request controls/statuses, pagination, JSON/XSS, invalidation/races/pagehide, 1440/900/390 containment and existing panes.');
     } finally { if (browser) await browser.close(); await new Promise(resolve => server.close(resolve)); }

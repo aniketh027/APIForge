@@ -95,7 +95,7 @@ async function liveCall(action, body, keepalive = false) {
     return data;
 }
 
-function invalidateLive(message = '') {
+function invalidateLive(message = '', keepalive = false) {
     const revision = ++liveRevision;
     clearTimeout(liveExpiryTimer);
     const sessionId = liveSessionId;
@@ -103,7 +103,7 @@ function invalidateLive(message = '') {
     liveState = sessionId ? 'Stopping…' : 'Not running';
     liveMessage = message;
     renderLiveUI();
-    if (sessionId) liveCall('stop', { sessionId }).then(() => {
+    if (sessionId) liveCall('stop', { sessionId }, keepalive).then(() => {
         if (revision !== liveRevision) return;
         liveState = 'Stopped / expired';
         renderLiveUI();
@@ -1478,7 +1478,7 @@ document.addEventListener('DOMContentLoaded', () => {
     editor.addEventListener('input', sourceChanged);
 
     window.addEventListener('pagehide', () => {
-        if (liveSessionId) liveCall('stop', { sessionId: liveSessionId }, true).catch(() => {});
+        if (liveSessionId || liveState === 'Starting…') invalidateLive('', true);
     });
 
     editor.addEventListener('scroll', syncScroll);
