@@ -359,6 +359,14 @@ test('responses without phase metadata clear the running pipeline message', () =
     assert.equal(pipeline.textContent, 'All phases completed');
 });
 
+test('symbol previews render only valid source lines', () => {
+    const app = browser();
+    for (const line of [undefined, -2, 1.5, '2']) {
+        assert.match(app.renderSymbolTable({Item:{fields:{id:{line,dataType:'INT'}}}}), /class="symbol-line">—</);
+    }
+    assert.match(app.renderSymbolTable({Item:{fields:{id:{line:2,dataType:'INT'}}}}), /class="symbol-line">2</);
+});
+
 test('token previews omit invalid source coordinates and unknown token styles', () => {
     const html = browser().renderTokens([
         { type: 'IDENTIFIER', value: 'Task', line: 1, column: 8 },

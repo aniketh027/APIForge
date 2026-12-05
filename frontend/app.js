@@ -848,7 +848,7 @@ function renderSymbolTable(symbolTable) {
                 <td>${constraints}</td>
                 <td class="symbol-validation">${escapeHtml(validations)}</td>
                 <td class="symbol-default">${escapeHtml(defaultVal)}</td>
-                <td class="symbol-line">${field.line || '—'}</td>
+                <td class="symbol-line">${Number.isInteger(field.line) && field.line > 0 ? field.line : '—'}</td>
             </tr>`;
         });
     });
