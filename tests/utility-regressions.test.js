@@ -453,6 +453,14 @@ test('SQL previews highlight generated identity and collation syntax', () => {
     assert.ok(html.includes('&quot;IDENTITY&quot;'));
 });
 
+test('PostgreSQL index syntax is styled without changing quoted identifiers', () => {
+    const html = browser().highlightSQL('CREATE INDEX "index" ON "items" USING btree ("name");');
+    for (const word of ['INDEX', 'USING', 'btree']) {
+        assert.ok(html.includes('<span class="sql-keyword">' + word + '</span>'));
+    }
+    assert.ok(html.includes('&quot;index&quot;'));
+});
+
 test('edit distance removes common ends without dropping changes or boundary insertions', () => {
     const start = 'prefix'.repeat(10000);
     const end = 'suffix'.repeat(10000);
