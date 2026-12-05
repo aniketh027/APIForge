@@ -870,7 +870,7 @@ function renderIR(ir, label) {
 
     let html = '<div class="ir-list">';
     ir.instructions.forEach((inst, i) => {
-        if (!inst) return;
+        if (typeof inst?.op !== 'string' || !inst.op.trim()) return;
         const num = `<span class="ir-num">${(i + 1).toString().padStart(2, '0')}</span>`;
         if (inst.op === 'CREATE_ENTITY') {
             html += `<div class="ir-instruction">${num}<div class="ir-content"><span class="ir-op">CREATE_ENTITY</span> <span class="ir-entity">${escapeHtml(inst.entity)}</span></div></div>`;
@@ -891,6 +891,8 @@ function renderIR(ir, label) {
             html += `<div class="ir-instruction">${num}<div class="ir-content"><span class="ir-op">ADD_FIELD</span> <span class="ir-entity">${escapeHtml(inst.entity)}</span>.<span class="ir-field">${escapeHtml(inst.field)}</span> <span class="ir-type">${escapeHtml(displayDataType(inst))}</span>${cStr}${vStr}${dStr}</div></div>`;
         } else if (inst.op === 'CREATE_RELATION') {
             html += `<div class="ir-instruction">${num}<div class="ir-content"><span class="ir-op">CREATE_RELATION</span> <span class="ir-entity">${escapeHtml(inst.sourceEntity)}</span> <span class="ir-field">${escapeHtml(inst.relationName)}</span> <span class="ir-entity">${escapeHtml(inst.targetEntity)}</span> <span class="ir-constraint">[${escapeHtml(inst.relationType)}]</span></div></div>`;
+        } else {
+            html += `<div class="ir-instruction">${num}<div class="ir-content"><span class="ir-op">${escapeHtml(inst.op)}</span></div></div>`;
         }
     });
     html += '</div>';
