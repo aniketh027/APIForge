@@ -264,6 +264,10 @@ test('compiler responses preserve HTTP diagnostics and reject invalid response s
             /Invalid compiler response/
         );
     }
+    await assert.rejects(
+        app.readCompilerResponse({ ok: true, json: async () => ({ success: true, generatedFiles: [], tokens: {} }) }),
+        /Invalid compiler response/
+    );
     const success = { success: true, generatedFiles: [] };
     assert.equal(await app.readCompilerResponse({ ok: true, json: async () => success }), success);
 });
@@ -363,6 +367,8 @@ test('token previews omit invalid source coordinates and unknown token styles', 
     assert.match(html, /class="table-location">1:8</);
     assert.match(html, /class="table-location">—</);
     assert.match(html, /class="">constructor</);
+    assert.match(browser().renderTokens({ length: 2 }), /No tokens to display/);
+    assert.match(browser().renderTokens([null, {}, { type: 'IDENTIFIER', value: 'Task' }]), />Task</);
 });
 
 test('the optimizer preview reports missing output without claiming that optimization succeeded', () => {

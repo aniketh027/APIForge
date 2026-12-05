@@ -657,7 +657,8 @@ function hideError() {
 // ═════════════════════════════════════════════════════════════
 
 function renderTokens(tokens) {
-    if (!tokens || tokens.length === 0) {
+    const readable = Array.isArray(tokens) ? tokens.filter(token => typeof token?.type === 'string') : [];
+    if (readable.length === 0) {
         return '<p class="output-placeholder">No tokens to display.</p>';
     }
 
@@ -670,7 +671,7 @@ function renderTokens(tokens) {
         EOF: 'token-eof'
     };
 
-    const rows = tokens.map((t, i) => {
+    const rows = readable.map((t, i) => {
         const cls = Object.hasOwn(typeClass, t.type) ? typeClass[t.type] : '';
         const hasLocation = Number.isInteger(t.line) && t.line > 0 && Number.isInteger(t.column) && t.column > 0;
         return `<tr>
@@ -1191,6 +1192,7 @@ async function readCompilerResponse(response) {
     const data = await response.json().catch(() => null);
     if (typeof data?.success !== 'boolean'
         || (data.success && (!response.ok || !Array.isArray(data.generatedFiles)
+            || (data.tokens != null && !Array.isArray(data.tokens))
             || data.generatedFiles.some(file => !file || typeof file.path !== 'string' || typeof file.content !== 'string')))) {
         throw new InvalidCompilerResponse('Invalid compiler response.');
     }
