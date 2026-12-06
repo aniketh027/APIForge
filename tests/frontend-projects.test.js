@@ -405,6 +405,12 @@ async function layoutKeyboardAndCompilerRace() {
             await page.locator('#project-open').focus(); await page.keyboard.press('Enter'); await ready(page);
             assert.equal(await page.locator('#project-dialog-close').evaluate(node => document.activeElement === node), true);
             await page.keyboard.press('Shift+Tab'); assert.equal(await page.locator('#project-list button').evaluate(node => document.activeElement === node), true);
+            const choice = page.locator('#project-list button');
+            for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'isComposing']) {
+                assert.equal(await choice.evaluate((button, key) => button.dispatchEvent(new KeyboardEvent('keydown',
+                    { key: 'Tab', [key]: true, bubbles: true, cancelable: true })), modifier), true);
+                assert.equal(await choice.evaluate(node => node === document.activeElement), true);
+            }
             await page.keyboard.press('Tab'); assert.equal(await page.locator('#project-dialog-close').evaluate(node => document.activeElement === node), true);
             assert(await page.locator('#project-dialog').evaluate(node => node.scrollWidth <= node.clientWidth + 1));
             await page.screenshot({ path: path.join(fixtures, 'project-open-' + width + '.png'), fullPage: true });
