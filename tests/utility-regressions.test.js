@@ -339,6 +339,16 @@ test('AST previews preserve angle brackets and ampersands in constraint text', (
     assert.match(browser().renderAST(ast), /A &lt; B &amp; C/);
 });
 
+test('AST previews show source lines only for known positions', () => {
+    const html = browser().renderAST({
+        entities: [{ name: 'Item', fields: [] }],
+        relations: [{ sourceEntity: 'Item', name: 'LINKS', targetEntity: 'Item', relationType: 'ONE_TO_MANY', line: 4 }]
+    });
+    assert.doesNotMatch(html, /line undefined/);
+    assert.match(html, /class="ast-line">\(line 4\)/);
+    assert.equal((html.match(/class="ast-line"/g) || []).length, 1);
+});
+
 test('a partial enum field keeps its type when member metadata is unavailable', () => {
     const app = browser();
     assert.equal(app.displayDataType({ dataType: 'ENUM' }), 'ENUM');

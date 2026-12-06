@@ -706,13 +706,15 @@ function renderAST(ast) {
     html += '<div class="ast-node ast-root">Program</div>';
 
     const hasRelations = ast.relations && ast.relations.length > 0;
+    const lineLabel = line => Number.isInteger(line) && line > 0
+        ? ` <span class="ast-line">(line ${line})</span>` : '';
 
     ast.entities.forEach((entity, eIdx) => {
         const isLast = !hasRelations && (eIdx === ast.entities.length - 1);
         const prefix = isLast ? '└── ' : '├── ';
         const childPrefix = isLast ? '    ' : '│   ';
 
-        html += `<div class="ast-node">${prefix}Entity: <span class="ast-entity">"${escapeHtml(entity.name)}"</span> <span class="ast-line">(line ${entity.line})</span></div>`;
+        html += `<div class="ast-node">${prefix}Entity: <span class="ast-entity">"${escapeHtml(entity.name)}"</span>${lineLabel(entity.line)}</div>`;
 
         entity.fields.forEach((field, fIdx) => {
             const isLastField = fIdx === entity.fields.length - 1;
@@ -738,7 +740,7 @@ function renderAST(ast) {
         ast.relations.forEach((rel, rIdx) => {
             const isLast = rIdx === ast.relations.length - 1;
             const prefix = isLast ? '└── ' : '├── ';
-            html += `<div class="ast-node">${prefix}Relation: <span class="ast-entity">${escapeHtml(rel.sourceEntity)}</span> --<span class="ast-field">${escapeHtml(rel.name)}</span>--> <span class="ast-entity">${escapeHtml(rel.targetEntity)}</span> <span class="ast-constraint">[${escapeHtml(rel.relationType)}]</span> <span class="ast-line">(line ${rel.line})</span></div>`;
+            html += `<div class="ast-node">${prefix}Relation: <span class="ast-entity">${escapeHtml(rel.sourceEntity)}</span> --<span class="ast-field">${escapeHtml(rel.name)}</span>--> <span class="ast-entity">${escapeHtml(rel.targetEntity)}</span> <span class="ast-constraint">[${escapeHtml(rel.relationType)}]</span>${lineLabel(rel.line)}</div>`;
         });
     }
 
