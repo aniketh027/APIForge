@@ -370,6 +370,17 @@ async function failuresAndUncertainty() {
         await choose(page, 'open'); await message(page, 'PROJECT_CLIENT_RESPONSE_INVALID');
         assert.doesNotMatch(await page.locator('#project-dialog-status').textContent(), /PRIVATE|UNKNOWN_SERVER_ERROR/);
         await page.locator('#project-dialog-close').click(); await page.unroute('**/api/projects');
+        const { source: unusedSource, ...summary } = fake.make({ name: 'Scalar fields', target: 'mysql', source: '' });
+        for (const field of ['id', 'sourceHash', 'createdAt', 'updatedAt']) {
+            await page.route('**/api/projects', route => route.fulfill({
+                json: { success: true, data: [{ ...summary, [field]: [summary[field]] }] }
+            }));
+            await choose(page, 'open');
+            assert.match(await page.locator('#project-dialog-status').textContent(), /PROJECT_CLIENT_RESPONSE_INVALID/);
+            assert.equal(await page.locator('#project-list button').count(), 0);
+            await page.locator('#project-dialog-close').click();
+            await page.unroute('**/api/projects');
+        }
         // Rapid initializer clicks are guarded even while the factory is delayed.
         const initFake = fakeStore(), initValue = await server({ storeApi: initFake.storeApi }), initPage = await pageAt(initValue);
         try {

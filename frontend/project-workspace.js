@@ -51,12 +51,14 @@ window.APIForgeProjects = (() => {
         return value !== null && typeof value === 'object' && !Array.isArray(value) &&
             Object.keys(value).length === expected.length && expected.every(key => Object.hasOwn(value, key));
     }
+    const matchesText = (pattern, value) => typeof value === 'string' && pattern.test(value);
+
     function record(value, withSource = true) {
         const fields = ['id', 'name', 'target', 'revision', 'sourceHash', 'createdAt', 'updatedAt'];
         if (withSource) fields.push('source');
-        return keys(value, fields) && UUID.test(value.id) && typeof value.name === 'string' &&
+        return keys(value, fields) && matchesText(UUID, value.id) && typeof value.name === 'string' &&
             ['mysql', 'postgres'].includes(value.target) && Number.isSafeInteger(value.revision) && value.revision > 0 &&
-            HASH.test(value.sourceHash) && ISO.test(value.createdAt) && ISO.test(value.updatedAt) &&
+            matchesText(HASH, value.sourceHash) && matchesText(ISO, value.createdAt) && matchesText(ISO, value.updatedAt) &&
             (!withSource || typeof value.source === 'string');
     }
     function client() {
@@ -103,7 +105,7 @@ window.APIForgeProjects = (() => {
         }
         return {
             reconnect() { token = null; return getSession(); },
-            initialize: () => request('/initialize', 'POST', {}, data => keys(data, ['storeId']) && UUID.test(data.storeId), 201),
+            initialize: () => request('/initialize', 'POST', {}, data => keys(data, ['storeId']) && matchesText(UUID, data.storeId), 201),
             list: () => request('', 'GET', undefined, data => Array.isArray(data) && data.every(item => record(item, false)), 200),
             get: id => request('/' + id, 'GET', undefined, data => record(data) && data.id === id, 200),
             create: snapshot => request('', 'POST', snapshot, data => record(data) && data.revision === 1 && same(data, snapshot), 201),
