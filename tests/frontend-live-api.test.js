@@ -15,7 +15,7 @@ async function main() {
         const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
         const errors = [], calls = []; page.on('pageerror', error => errors.push(error.message));
         let holdRequest = false, releaseRequest, malformedStart = false, expiredStart = false, stopError = false;
-        let startError, requestError, responseStatus = 200, responseBody = { data: [{ name: 'Demo User' }] }, holdStart, releaseStart, sequence = 0;
+        let startError, requestError, emptyHeaders = false, responseStatus = 200, responseBody = { data: [{ name: 'Demo User' }] }, holdStart, releaseStart, sequence = 0;
         await page.route('**/api/live/*', async route => {
             const action = route.request().url().split('/').at(-1);
             const body = route.request().method() === 'POST' ? route.request().postDataJSON() : null;
@@ -33,7 +33,7 @@ async function main() {
                     holdRequest = false;
                 }
                 if (requestError) return route.fulfill({ status: 409, json: { success: false, code: requestError, error: requestError === 'LIVE_SESSION_INVALID' ? 'Live session stopped or expired. Start again.' : 'The generated API request failed.' } });
-                return route.fulfill({ json: { success: true, status: responseStatus, headers: { 'content-type': 'application/json',
+                return route.fulfill({ json: { success: true, status: responseStatus, headers: emptyHeaders ? {} : { 'content-type': 'application/json',
                     'x-total-count': '1', 'x-page': '1', 'x-limit': '20', 'x-total-pages': '1' }, body: responseBody, durationMs: 12 } });
             }
             if (action === 'stop' && stopError) return route.fulfill({ status: 503, json: { success: false } });
@@ -111,9 +111,11 @@ async function main() {
         responseStatus = '200'; await send();
         assert.match(await pane.locator('#live-message').textContent(), /invalid HTTP status/);
         assert.equal(await pane.locator('#live-response').textContent(), '');
-        responseStatus = 204; responseBody = null; await send();
+        responseStatus = 204; responseBody = null; emptyHeaders = true; await send();
         assert.match(await pane.locator('#live-response').textContent(), /HTTP 204 No Content/);
         assert.equal(await pane.locator('.live-response-body').count(), 0);
+        assert.equal(await pane.locator('.live-response-headers').count(), 0);
+        emptyHeaders = false;
         responseStatus = 400; responseBody = { error: 'Rejected value' }; await send(); assert.match(await pane.locator('#live-response').textContent(), /HTTP 400 Bad Request/);
         for (const header of ['x-total-count: 1', 'x-page: 1', 'x-limit: 20', 'x-total-pages: 1']) assert((await pane.locator('.live-response-headers').textContent()).includes(header));
         holdRequest = true;

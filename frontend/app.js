@@ -240,9 +240,14 @@ async function sendLive() {
         const status = document.createElement('strong');
         const phrases = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 404: 'Not Found', 409: 'Conflict', 500: 'Internal Server Error', 503: 'Service Unavailable' };
         status.textContent = 'HTTP ' + data.status + (phrases[data.status] ? ' ' + phrases[data.status] : '') + (typeof data.durationMs === 'number' ? ' · ' + data.durationMs + ' ms' : '');
-        const headers = document.createElement('pre'); headers.className = 'live-response-headers';
-        headers.textContent = Object.entries(data.headers || {}).map(([name, value]) => name + ': ' + value).join('\n');
-        response.append(status, headers);
+        response.append(status);
+        const headerLines = Object.entries(data.headers || {}).map(([name, value]) => name + ': ' + value);
+        if (headerLines.length) {
+            const headers = document.createElement('pre');
+            headers.className = 'live-response-headers';
+            headers.textContent = headerLines.join('\n');
+            response.append(headers);
+        }
         if (![204, 205, 304].includes(data.status) && data.body !== undefined) {
             const content = document.createElement('pre');
             content.className = 'live-response-body';
