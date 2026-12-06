@@ -871,12 +871,9 @@ function renderSymbolTable(symbolTable) {
 // ═════════════════════════════════════════════════════════════
 
 function renderIR(ir, label) {
-    if (!Array.isArray(ir?.instructions) || ir.instructions.length === 0) {
-        return `<p class="output-placeholder">No ${label || 'IR'} to display.</p>`;
-    }
-
-    let html = '<div class="ir-list">';
-    ir.instructions.forEach((inst, i) => {
+    const instructions = Array.isArray(ir?.instructions) ? ir.instructions : [];
+    let html = '';
+    instructions.forEach((inst, i) => {
         if (typeof inst?.op !== 'string' || !inst.op.trim()) return;
         const num = `<span class="ir-num">${(i + 1).toString().padStart(2, '0')}</span>`;
         if (inst.op === 'CREATE_ENTITY') {
@@ -902,8 +899,8 @@ function renderIR(ir, label) {
             html += `<div class="ir-instruction">${num}<div class="ir-content"><span class="ir-op">${escapeHtml(inst.op)}</span></div></div>`;
         }
     });
-    html += '</div>';
-    return html;
+    return html ? `<div class="ir-list">${html}</div>`
+        : `<p class="output-placeholder">No ${label || 'IR'} to display.</p>`;
 }
 
 function renderOptimizedIR(data) {

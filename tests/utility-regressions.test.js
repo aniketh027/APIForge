@@ -427,6 +427,7 @@ test('blank warning messages do not create a warning metric or warning cards', (
 test('IR previews handle invalid instruction containers and preserve usable instructions', () => {
     const app = browser();
     assert.match(app.renderIR({ instructions: {} }, 'IR'), /No IR to display/);
+    assert.match(app.renderIR({ instructions: [null, {}, {op:' '}] }, 'IR'), /No IR to display/);
     const html = app.renderIR({ instructions: [null, { op: 'CREATE_ENTITY', entity: 'Item' }] }, 'IR');
     assert.match(html, /CREATE_ENTITY.*Item/);
     assert.match(app.renderIR({ instructions: [{ op: 'EXTENSION<X>' }] }, 'IR'), />EXTENSION&lt;X&gt;</);
