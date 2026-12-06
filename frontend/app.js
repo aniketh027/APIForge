@@ -1479,7 +1479,7 @@ function indentEditor(event) {
     const end = editor.selectionEnd;
     editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
     editor.selectionStart = editor.selectionEnd = start + 4;
-    editor.dispatchEvent(new Event('input'));
+    editor.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 document.addEventListener('DOMContentLoaded', () => {

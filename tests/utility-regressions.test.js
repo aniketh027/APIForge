@@ -193,7 +193,8 @@ test('an empty diagnostics array still displays legacy or fallback compiler erro
 });
 
 test('the editor indents on plain Tab and lets Shift+Tab navigate away', () => {
-    const editor = { value: 'abc', selectionStart: 1, selectionEnd: 2, dispatchEvent() {} };
+    const inputEvents = [];
+    const editor = { value: 'abc', selectionStart: 1, selectionEnd: 2, dispatchEvent(event) { inputEvents.push(event); } };
     const app = browser({
         document: { getElementById: id => id === 'dsl-editor' ? editor : null, querySelectorAll: () => [], addEventListener() {} },
         Event
@@ -207,6 +208,9 @@ test('the editor indents on plain Tab and lets Shift+Tab navigate away', () => {
     assert.equal(prevented, true);
     assert.equal(editor.value, 'a    c');
     assert.equal(editor.selectionStart, 5);
+    assert.equal(inputEvents.length, 1);
+    assert.equal(inputEvents[0].type, 'input');
+    assert.equal(inputEvents[0].bubbles, true);
 });
 
 test('an unavailable output tab keeps the currently selected output visible', () => {
