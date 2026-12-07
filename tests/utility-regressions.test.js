@@ -75,6 +75,30 @@ test('pending clipboard write blocks duplicate writes and reenables the button',
     assert.equal(button.disabled, false);
 });
 
+test('copying again retires the previous success label while the write is pending', async () => {
+    let resolveWrite;
+    const cleared = [];
+    const attributes = {};
+    const app = browser({
+        navigator: {clipboard:{writeText: () => new Promise(resolve => { resolveWrite = resolve; })}},
+        setTimeout: () => 42,
+        clearTimeout: timer => cleared.push(timer)
+    });
+    const button = {
+        disabled:false, closest: () => ({querySelector: () => ({textContent:'exact'})}),
+        dataset:{copyLabel:'schema.sql'}, classList:{add(){},remove(){}},
+        setAttribute(name, value) { attributes[name] = value; }
+    };
+    app.showCopyFeedback(button, 'copied');
+    const pending = app.copyGeneratedCode(button);
+    assert.deepEqual(cleared, [42]);
+    assert.equal(attributes['aria-label'], 'Copy schema.sql');
+    assert.equal(button.disabled, true);
+    resolveWrite();
+    await pending;
+    assert.equal(attributes['aria-label'], 'Copied schema.sql');
+});
+
 test('Unicode ZIP names carry UTF8 flags in local and central headers', async () => {
     const bytes = new Uint8Array(await browser().createZip([{path:'é.txt',content:'hello'}]).arrayBuffer());
     const view = new DataView(bytes.buffer);

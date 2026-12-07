@@ -957,6 +957,9 @@ function renderCopyControl(label) {
 }
 
 function resetCopyControl(button) {
+    const timer = copyResetTimers.get(button);
+    if (timer !== undefined) clearTimeout(timer);
+
     const label = button.dataset.copyLabel || 'generated code';
     button.classList.remove('copied', 'copy-failed');
     button.setAttribute('aria-label', `Copy ${label}`);
@@ -993,6 +996,7 @@ async function copyGeneratedCode(button) {
     const source = copyScope && copyScope.querySelector('[data-copy-source]');
     if (!source) return;
 
+    if (copyResetTimers.has(button)) resetCopyControl(button);
     button.disabled = true;
     try {
         if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
