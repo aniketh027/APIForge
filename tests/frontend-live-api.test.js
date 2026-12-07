@@ -94,6 +94,7 @@ async function main() {
         await choose('POST', '/users'); assert.equal(await pane.locator('#live-body').isVisible(), true); assert.equal(await pane.locator('#live-body').inputValue(), '{}');
         await pane.locator('#live-body').fill('{broken'); const count = liveCount('request'); await pane.locator('#live-send').click();
         assert.equal(liveCount('request'), count); assert.match(await pane.locator('#live-message').textContent(), /valid JSON/);
+        assert.equal(await pane.locator('#live-body').evaluate(node => node === document.activeElement), true);
         await pane.locator('#live-body').fill('{"name":"Demo User"}'); responseStatus = 201; await send();
         assert.match(await pane.locator('#live-response').textContent(), /HTTP 201 Created/); assert.match(await pane.locator('#live-response').textContent(), /12 ms/);
         assert.deepEqual(calls.filter(call => call.action === 'request').at(-1).body.body, { name: 'Demo User' });
@@ -132,6 +133,7 @@ async function main() {
         responseBody = '<img src=x onerror="window.liveInjected=true"><script>window.liveInjected=true</script>'; responseStatus = 200; await send();
         assert.equal(await pane.locator('#live-response img, #live-response script').count(), 0); assert.equal(await page.evaluate(() => window.liveInjected), undefined);
         const beforeUrl = liveCount('request'); await pane.locator('#live-query').fill('https://evil.example'); await pane.locator('#live-send').click(); assert.equal(liveCount('request'), beforeUrl);
+        assert.equal(await pane.locator('#live-query').evaluate(node => node === document.activeElement), true);
         await pane.locator('#live-query').fill(''); requestError = 'LIVE_REQUEST_FAILED'; await send(); assert.match(await pane.locator('#live-message').textContent(), /request failed/);
         requestError = 'LIVE_SESSION_INVALID'; await pane.locator('#live-send').click(); await until(async () => !await pane.locator('#live-stop').count());
         assert.match(await pane.locator('#live-status').textContent(), /expired/); requestError = null;

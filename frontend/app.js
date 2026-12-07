@@ -217,12 +217,22 @@ async function sendLive() {
         if (!input.value.trim()) { message.textContent = 'Enter path parameter: ' + input.dataset.liveParam; input.focus(); return; }
         path = path.replace('{' + input.dataset.liveParam + '}', encodeURIComponent(input.value));
     }
-    const query = document.getElementById('live-query').value.replace(/^\?/, '');
-    if (/^[a-z][a-z0-9+.-]*:\/\/|^\/\/|[#\r\n]/i.test(query)) { message.textContent = 'Enter a query component, such as limit=20&page=1.'; return; }
+    const queryInput = document.getElementById('live-query');
+    const query = queryInput.value.replace(/^\?/, '');
+    if (/^[a-z][a-z0-9+.-]*:\/\/|^\/\/|[#\r\n]/i.test(query)) {
+        message.textContent = 'Enter a query component, such as limit=20&page=1.';
+        queryInput.focus();
+        return;
+    }
     if (query) path += '?' + query;
     if (entry.operation.requestBody) {
-        try { body = JSON.parse(document.getElementById('live-body').value); }
-        catch { message.textContent = 'Enter valid JSON before sending.'; return; }
+        const bodyInput = document.getElementById('live-body');
+        try { body = JSON.parse(bodyInput.value); }
+        catch {
+            message.textContent = 'Enter valid JSON before sending.';
+            bodyInput.focus();
+            return;
+        }
     }
     const send = document.getElementById('live-send');
     const endpoint = document.getElementById('live-endpoint');
