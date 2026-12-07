@@ -106,6 +106,12 @@ async function main() {
             assert.match(await page.locator('#compilation-summary-content').textContent(),
                 new RegExp(`${TARGET_LABELS[target]}\\s*target`));
             assert.deepEqual(await page.evaluate(() => lastCompileResult.generatedFiles), data.generatedFiles);
+            const tokens = page.getByRole('table', { name: 'Compiler tokens' });
+            assert.equal(await tokens.getByRole('columnheader', { name: 'Token number' }).getAttribute('scope'), 'col');
+            await page.getByRole('tab', { name: 'Symbols', exact: true }).click();
+            const symbols = page.getByRole('table', { name: 'Compiler symbols' });
+            assert.equal(await symbols.getByRole('columnheader', { name: 'Entity' }).getAttribute('scope'), 'col');
+            await page.getByRole('tab', { name: 'Tokens', exact: true }).click();
             return data;
         }
         async function compileDemo(target) {
