@@ -509,6 +509,14 @@ test('SQL previews highlight generated identity and collation syntax', () => {
     assert.ok(html.includes('&quot;IDENTITY&quot;'));
 });
 
+test('MySQL session and character set keywords retain their original SQL spelling', () => {
+    const output = browser().highlightSQL("SET SESSION time_zone = '+00:00';\nCHAR(36) CHARACTER SET ascii");
+    for (const keyword of ['SESSION', 'CHARACTER', 'SET']) {
+        assert.ok(output.includes('<span class="sql-keyword">' + keyword + '</span>'));
+    }
+    assert.ok(output.includes("'+00:00'"));
+});
+
 test('PostgreSQL index syntax is styled without changing quoted identifiers', () => {
     const html = browser().highlightSQL('CREATE INDEX "index" ON "items" USING btree ("name");');
     for (const word of ['INDEX', 'USING', 'btree']) {
