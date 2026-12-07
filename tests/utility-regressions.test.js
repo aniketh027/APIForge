@@ -285,6 +285,8 @@ test('invalid Live API response bodies use a stable error and typed failures kee
     }
     response = { ok: false, json: async () => ({ success: false, code: 'LIVE_DISABLED', error: 'Disabled.' }) };
     await assert.rejects(app.liveCall('start', {}), { message: 'Disabled.', code: 'LIVE_DISABLED' });
+    response = { ok: false, json: async () => ({ success: false, code: 'LIVE_DISABLED', error: ' \t ' }) };
+    await assert.rejects(app.liveCall('start', {}), { message: 'Live API request failed.', code: 'LIVE_DISABLED' });
 });
 
 test('compiler failures can display a top-level error without diagnostic arrays', () => {

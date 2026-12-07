@@ -88,7 +88,7 @@ async function liveCall(action, body, keepalive = false) {
     });
     const data = await response.json().catch(() => null);
     if (!response.ok || data?.success !== true) {
-        const error = new Error(typeof data?.error === 'string' && data.error ? data.error : 'Live API request failed.');
+        const error = new Error(typeof data?.error === 'string' && data.error.trim() ? data.error : 'Live API request failed.');
         error.code = data?.code;
         throw error;
     }
