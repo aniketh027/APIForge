@@ -45,6 +45,7 @@ const compileBtn       = document.getElementById('compile-btn');
 const clearBtn         = document.getElementById('clear-btn');
 const downloadBtn      = document.getElementById('download-btn');
 const downloadSection  = document.getElementById('download-section');
+const outputContent    = document.getElementById('compiler-output-content');
 const errorPanel       = document.getElementById('error-panel');
 const summaryPanel     = document.getElementById('compilation-summary');
 const summaryContent   = document.getElementById('compilation-summary-content');
@@ -1225,6 +1226,7 @@ async function compile() {
     const source = editor.value;
     const target = selectedTarget;
     const revision = ++targetRevision;
+    outputContent?.setAttribute('aria-busy', 'true');
 
     // Reset previous UI state
     hideError();
@@ -1326,6 +1328,7 @@ async function compile() {
         isCompiling = false;
         compileBtn.disabled = false;
         compileBtn.removeAttribute('aria-busy');
+        outputContent?.removeAttribute('aria-busy');
         compileBtn.classList.remove('loading');
         compileBtn.querySelector('.button-icon').textContent = '▶';
         compileBtn.querySelector('.button-label').textContent = 'Compile';

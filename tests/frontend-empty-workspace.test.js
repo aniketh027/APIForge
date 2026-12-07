@@ -270,12 +270,16 @@ async function main() {
             await page.route('**/api/compile', async route => {
                 const response = await route.fetch(); responseReady(); await released; await route.fulfill({ response });
             });
-            await compile.click(); await ready; await action();
+            await compile.click(); await ready;
+            const output = page.locator('#compiler-output-content');
+            assert.equal(await output.getAttribute('aria-busy'), 'true');
+            await action();
             const source = await editor.inputValue();
             await assertInvalidated(title);
             releaseResponse();
             await page.waitForFunction(() => !document.getElementById('compile-btn').disabled);
             await assertInvalidated(title);
+            assert.equal(await output.getAttribute('aria-busy'), null);
             assert.equal(await editor.inputValue(), source, 'Old response never changes current source');
             await page.unroute('**/api/compile');
             // A later explicit compilation must publish the new current result.
