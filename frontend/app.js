@@ -1164,7 +1164,6 @@ function invalidateCompilation(title, message) {
     lastCompiledTarget = null;
     liveOperations = [];
     invalidateLive();
-    clearErrorHighlights();
     hideError();
     hideSummary();
     downloadSection.classList.remove('visible');
@@ -1216,7 +1215,6 @@ async function compile() {
     // Reset previous UI state
     hideError();
     hideSummary();
-    clearErrorHighlights();
     resetAllStatus();
     lastCompileResult = null;
     downloadSection.classList.remove('visible');

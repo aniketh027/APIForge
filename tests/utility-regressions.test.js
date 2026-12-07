@@ -296,6 +296,21 @@ test('compiler failures can display a top-level error without diagnostic arrays'
     assert.equal(app.compilerErrors({ diagnostics: [{ message: '  ' }], errors: [{ message: 'Legacy detail' }] })[0].message, 'Legacy detail');
 });
 
+test('invalidating a compilation refreshes editor decorations only once', () => {
+    let refreshes = 0;
+    const nodes = {
+        'dsl-editor': {value:'ENTITY Item', scrollTop:0},
+        'line-numbers': {set innerHTML(_) {refreshes++;}},
+        'error-panel': {classList:{remove(){}}},
+        'download-section': {classList:{remove(){}}}
+    };
+    const app = browser({
+        document: { getElementById: id => nodes[id], querySelectorAll: () => [], addEventListener() {} }
+    });
+    app.invalidateCompilation('Source changed', 'Compile to refresh');
+    assert.equal(refreshes, 1);
+});
+
 test('refreshing the editor line numbers and highlights restores the editor scroll position', () => {
     const editor = { value: 'ENTITY Task\nid INT\n', scrollTop: 24, scrollLeft: 18 };
     const gutter = { set innerHTML(value) { this.markup = value; this.scrollTop = 0; } };
