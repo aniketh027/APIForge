@@ -480,10 +480,11 @@ test('IR previews handle invalid instruction containers and preserve usable inst
 test('optimizer previews ignore unreadable pass records while retaining valid passes', () => {
     const html = browser().renderOptimizedIR({
         optimizedIR: { instructions: [] },
-        optimizations: [null, { pass: 'Prune', description: 'Removed duplicates' }]
+        optimizations: [null, { pass: ' ', description: 'Unattributed' }, { pass: 'Empty', description: '' }, { pass: 'Prune', description: 'Removed duplicates' }]
     });
     assert.match(html, /1 optimization\(s\)/);
     assert.match(html, /Removed duplicates/);
+    assert.doesNotMatch(html, /Unattributed|>Empty</);
 });
 
 test('the download ZIP rejects sizes that would overflow ZIP32 before calculating a checksum', () => {

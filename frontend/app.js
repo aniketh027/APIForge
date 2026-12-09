@@ -568,7 +568,8 @@ function renderWarnings(warnings) {
 
 function optimizationEntries(entries) {
     return Array.isArray(entries)
-        ? entries.filter(entry => typeof entry?.pass === 'string' && typeof entry.description === 'string')
+        ? entries.filter(entry => typeof entry?.pass === 'string' && entry.pass.trim()
+            && typeof entry.description === 'string' && entry.description.trim())
         : [];
 }
 
