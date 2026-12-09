@@ -1084,7 +1084,7 @@ function renderAPIFiles(files) {
                 <span>${escapeHtml(file.path)}</span>
                 <span class="toggle-icon" aria-hidden="true">${i === 0 ? '▾' : '▸'}</span>
             </button>
-            <div id="${contentId}" class="api-file-content${i === 0 ? ' expanded' : ''}" data-copy-scope>
+            <div id="${contentId}" class="api-file-content${i === 0 ? ' expanded' : ''}" data-copy-scope${i === 0 ? '' : ' hidden'}>
                 <div class="api-file-toolbar">
                     <span class="code-file-meta">Generated file</span>
                     ${renderCopyControl(file.path)}
@@ -1098,15 +1098,10 @@ function renderAPIFiles(files) {
 function toggleApiFile(headerEl) {
     const content = headerEl.nextElementSibling;
     const icon = headerEl.querySelector('.toggle-icon');
-    if (content.classList.contains('expanded')) {
-        content.classList.remove('expanded');
-        icon.textContent = '▸';
-        headerEl.setAttribute('aria-expanded', 'false');
-    } else {
-        content.classList.add('expanded');
-        icon.textContent = '▾';
-        headerEl.setAttribute('aria-expanded', 'true');
-    }
+    const expanded = content.classList.toggle('expanded');
+    content.hidden = !expanded;
+    icon.textContent = expanded ? '▾' : '▸';
+    headerEl.setAttribute('aria-expanded', String(expanded));
 }
 window.toggleApiFile = toggleApiFile;
 

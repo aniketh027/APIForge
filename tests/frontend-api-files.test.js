@@ -75,9 +75,11 @@ async function main() {
                 assert.equal(await header.locator('.toggle-icon').getAttribute('aria-hidden'), 'true');
                 if (i > 0) {
                     assert.equal(await header.getAttribute('aria-expanded'), 'false');
+                    assert.equal(await content.getAttribute('hidden'), '');
                     await header.click();
                 }
                 assert.equal(await header.getAttribute('aria-expanded'), 'true');
+                assert.equal(await content.getAttribute('hidden'), null);
                 const metrics = await card.evaluate(card => {
                     const pane = card.closest('.output-pane');
                     const output = pane.parentElement;
