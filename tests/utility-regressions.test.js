@@ -207,6 +207,19 @@ test('download URLs remain valid until the browser can start the download', () =
     assert.deepEqual(events[1], ['revoke', 'blob:project']);
 });
 
+test('a failing ZIP download keeps fallback file content and ordering', async () => {
+    const app = browser();
+    const divider = '='.repeat(60);
+    vm.runInContext(`lastCompileResult = { generatedFiles: [{path:'first.js',content:'a'}, {path:'second.sql',content:'b'}] }`, app);
+    app.createZip = () => { throw new RangeError('ZIP unavailable'); };
+    let downloaded;
+    app.downloadBlob = (blob, name) => { downloaded = { blob, name }; };
+    app.downloadProject();
+    assert.equal(downloaded.name, 'apiforge-generated-project.txt');
+    assert.equal(await downloaded.blob.text(),
+        `${divider}\nFILE: first.js\n${divider}\n\na\n\n${divider}\nFILE: second.sql\n${divider}\n\nb\n\n`);
+});
+
 test('an empty diagnostics array still displays legacy or fallback compiler errors', () => {
     const app = browser();
     const errors = [{ message: 'Legacy compiler error' }];

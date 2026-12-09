@@ -1475,16 +1475,13 @@ function downloadProject() {
     try {
         downloadBlob(createZip(lastCompileResult.generatedFiles), 'apiforge-project.zip');
     } catch (e) {
-        let content = '';
-        lastCompileResult.generatedFiles.forEach(file => {
-            content += `${'='.repeat(60)}\n`;
-            content += `FILE: ${file.path}\n`;
-            content += `${'='.repeat(60)}\n\n`;
-            content += file.content;
-            content += '\n\n';
-        });
-
-        const blob = new Blob([content], { type: 'text/plain' });
+        const divider = '='.repeat(60);
+        const parts = lastCompileResult.generatedFiles.flatMap(file => [
+            `${divider}\nFILE: ${file.path}\n${divider}\n\n`,
+            file.content,
+            '\n\n'
+        ]);
+        const blob = new Blob(parts, { type: 'text/plain' });
         downloadBlob(blob, 'apiforge-generated-project.txt');
     }
 }
