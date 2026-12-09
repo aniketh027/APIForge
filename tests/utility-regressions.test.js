@@ -214,6 +214,9 @@ test('an empty diagnostics array still displays legacy or fallback compiler erro
     assert.equal(app.compilerErrors({ diagnostics: [], errors: [] })[0].message, 'Unknown compilation error.');
     const diagnostic = { message: 'Structured error' };
     assert.equal(app.compilerErrors({ diagnostics: [diagnostic], errors })[0].diagnostic, diagnostic);
+    assert.equal(app.compilerErrors({ errors: [{ message: '  ' }, {}], error: 'Fallback detail.' })[0].message, 'Fallback detail.');
+    assert.equal(app.compilerErrorMessage({ userMessage: ' ', message: 'Legacy detail.' }), 'Legacy detail.');
+    assert.equal(app.compilerErrorMessage({ message: 0 }), '0');
 });
 
 test('the editor indents on plain Tab and lets Shift+Tab navigate away', () => {

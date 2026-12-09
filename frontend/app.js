@@ -582,13 +582,19 @@ function hideSummary() {
 // ENHANCED ERROR DISPLAY & HIGHLIGHTING (TASK 1 & TASK 2)
 // ═════════════════════════════════════════════════════════════
 
+function compilerErrorMessage(error) {
+    const message = [error?.diagnostic?.message, error?.userMessage, error?.message, error]
+        .find(value => typeof value === 'string' ? value.trim() : Number.isFinite(value));
+    return message === undefined ? '' : String(message);
+}
+
 function compilerErrors(data) {
     if (Array.isArray(data.diagnostics)) {
         const diagnostics = data.diagnostics.filter(diagnostic => typeof diagnostic?.message === 'string' && diagnostic.message.trim());
         if (diagnostics.length) return diagnostics.map(diagnostic => ({ diagnostic }));
     }
     if (Array.isArray(data.errors)) {
-        const errors = data.errors.filter(error => error != null);
+        const errors = data.errors.filter(error => compilerErrorMessage(error));
         if (errors.length) return errors;
     }
     const message = typeof data.error === 'string' && data.error.trim() ? data.error : 'Unknown compilation error.';
@@ -606,7 +612,7 @@ function showError(phase, errors) {
         const diagnostic = err.diagnostic || err;
         let line = Number.isInteger(diagnostic.line) && diagnostic.line > 0 ? diagnostic.line : null;
         let column = Number.isInteger(diagnostic.column) && diagnostic.column > 0 ? diagnostic.column : null;
-        const message = String(err.diagnostic ? diagnostic.message : err.userMessage || err.message || err);
+        const message = compilerErrorMessage(err) || 'Unknown compilation error.';
 
         // Extract line/column from message if not directly set
         if (!err.diagnostic && !line) {
