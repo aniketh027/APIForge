@@ -250,7 +250,8 @@ async function sendLive() {
         }
         const status = document.createElement('strong');
         const phrases = { 200: 'OK', 201: 'Created', 204: 'No Content', 400: 'Bad Request', 404: 'Not Found', 409: 'Conflict', 500: 'Internal Server Error', 503: 'Service Unavailable' };
-        status.textContent = 'HTTP ' + data.status + (phrases[data.status] ? ' ' + phrases[data.status] : '') + (typeof data.durationMs === 'number' ? ' · ' + data.durationMs + ' ms' : '');
+        const duration = Number.isFinite(data.durationMs) && data.durationMs >= 0 ? ` · ${data.durationMs} ms` : '';
+        status.textContent = 'HTTP ' + data.status + (phrases[data.status] ? ' ' + phrases[data.status] : '') + duration;
         response.append(status);
         const headerLines = Object.entries(data.headers || {}).map(([name, value]) => name + ': ' + value);
         if (headerLines.length) {

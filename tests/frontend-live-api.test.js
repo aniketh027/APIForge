@@ -15,7 +15,7 @@ async function main() {
         const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
         const errors = [], calls = []; page.on('pageerror', error => errors.push(error.message));
         let holdRequest = false, releaseRequest, malformedStart = false, expiredStart = false, stopError = false;
-        let startError, requestError, emptyHeaders = false, responseStatus = 200, responseBody = { data: [{ name: 'Demo User' }] }, holdStart, releaseStart, sequence = 0;
+        let startError, requestError, emptyHeaders = false, responseStatus = 200, responseDuration = 12, responseBody = { data: [{ name: 'Demo User' }] }, holdStart, releaseStart, sequence = 0;
         await page.route('**/api/live/*', async route => {
             const action = route.request().url().split('/').at(-1);
             const body = route.request().method() === 'POST' ? route.request().postDataJSON() : null;
@@ -34,7 +34,7 @@ async function main() {
                 }
                 if (requestError) return route.fulfill({ status: 409, json: { success: false, code: requestError, error: requestError === 'LIVE_SESSION_INVALID' ? 'Live session stopped or expired. Start again.' : 'The generated API request failed.' } });
                 return route.fulfill({ json: { success: true, status: responseStatus, headers: emptyHeaders ? {} : { 'content-type': 'application/json',
-                    'x-total-count': '1', 'x-page': '1', 'x-limit': '20', 'x-total-pages': '1' }, body: responseBody, durationMs: 12 } });
+                    'x-total-count': '1', 'x-page': '1', 'x-limit': '20', 'x-total-pages': '1' }, body: responseBody, durationMs: responseDuration } });
             }
             if (action === 'stop' && stopError) return route.fulfill({ status: 503, json: { success: false } });
             return route.fulfill({ json: { success: true } });
@@ -112,8 +112,9 @@ async function main() {
         responseStatus = '200'; await send();
         assert.match(await pane.locator('#live-message').textContent(), /invalid HTTP status/);
         assert.equal(await pane.locator('#live-response').textContent(), '');
-        responseStatus = 204; responseBody = null; emptyHeaders = true; await send();
-        assert.match(await pane.locator('#live-response').textContent(), /HTTP 204 No Content/);
+        responseStatus = 204; responseDuration = -1; responseBody = null; emptyHeaders = true; await send();
+        assert.equal(await pane.locator('#live-response').textContent(), 'HTTP 204 No Content');
+        responseDuration = 12;
         assert.equal(await pane.locator('.live-response-body').count(), 0);
         assert.equal(await pane.locator('.live-response-headers').count(), 0);
         emptyHeaders = false;
