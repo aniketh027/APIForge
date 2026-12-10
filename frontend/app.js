@@ -1212,7 +1212,10 @@ function clearAll() {
 class InvalidCompilerResponse extends Error {}
 
 async function readCompilerResponse(response) {
-    const data = await response.json().catch(() => null);
+    const data = await response.json().catch(error => {
+        if (error instanceof SyntaxError) throw new InvalidCompilerResponse('Invalid compiler response.');
+        throw error;
+    });
     if (typeof data?.success !== 'boolean'
         || (data.success && (!response.ok || !Array.isArray(data.generatedFiles)
             || (data.tokens != null && !Array.isArray(data.tokens))

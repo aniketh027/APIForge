@@ -296,6 +296,9 @@ test('compiler responses preserve HTTP diagnostics and reject invalid response s
     for (const data of [null, {}, { success: 'false' }, { success: true }]) {
         await assert.rejects(app.readCompilerResponse({ ok: false, json: async () => data }), /Invalid compiler response/);
     }
+    const interrupted = new TypeError('Connection lost during response');
+    await assert.rejects(app.readCompilerResponse({ ok: true, json: async () => { throw interrupted; } }), error => error === interrupted);
+    await assert.rejects(app.readCompilerResponse({ ok: true, json: async () => { throw vm.runInContext("new SyntaxError()", app); } }), /Invalid compiler response/);
     const failure = { success: false, diagnostics: [] };
     assert.equal(await app.readCompilerResponse({ ok: false, json: async () => failure }), failure);
     await assert.rejects(
