@@ -717,14 +717,14 @@ function renderTokens(tokens) {
 // ═════════════════════════════════════════════════════════════
 
 function renderAST(ast) {
-    if (!ast || !ast.entities) {
+    if (!Array.isArray(ast?.entities)) {
         return '<p class="output-placeholder">No AST to display.</p>';
     }
 
     let html = '<div class="ast-tree">';
     html += '<div class="ast-node ast-root">Program</div>';
 
-    const hasRelations = ast.relations && ast.relations.length > 0;
+    const hasRelations = Array.isArray(ast.relations) && ast.relations.length > 0;
     const lineLabel = line => Number.isInteger(line) && line > 0
         ? ` <span class="ast-line">(line ${line})</span>` : '';
 
@@ -735,8 +735,9 @@ function renderAST(ast) {
 
         html += `<div class="ast-node">${prefix}Entity: <span class="ast-entity">"${escapeHtml(entity.name)}"</span>${lineLabel(entity.line)}</div>`;
 
-        entity.fields.forEach((field, fIdx) => {
-            const isLastField = fIdx === entity.fields.length - 1;
+        const fields = Array.isArray(entity.fields) ? entity.fields : [];
+        fields.forEach((field, fIdx) => {
+            const isLastField = fIdx === fields.length - 1;
             const fPrefix = isLastField ? '└── ' : '├── ';
             const constraints = field.constraints && field.constraints.length > 0
                 ? ` <span class="ast-constraint">[${escapeHtml(field.constraints.join(', '))}]</span>`

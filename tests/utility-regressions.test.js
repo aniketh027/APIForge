@@ -399,6 +399,12 @@ test('AST previews preserve angle brackets and ampersands in constraint text', (
     assert.match(browser().renderAST(ast), /A &lt; B &amp; C/);
 });
 
+test('AST previews retain entities with unavailable field or relationship lists', () => {
+    const app = browser();
+    assert.match(app.renderAST({ entities: {} }), /No AST to display/);
+    assert.match(app.renderAST({ entities: [{name:'Item'}], relations: {length:1} }), /"Item"/);
+});
+
 test('AST previews show source lines only for known positions', () => {
     const html = browser().renderAST({
         entities: [{ name: 'Item', fields: [] }],
