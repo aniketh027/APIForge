@@ -33,7 +33,7 @@ async function main() {
                     holdRequest = false;
                 }
                 if (requestError) return route.fulfill({ status: 409, json: { success: false, code: requestError, error: requestError === 'LIVE_SESSION_INVALID' ? 'Live session stopped or expired. Start again.' : 'The generated API request failed.' } });
-                return route.fulfill({ json: { success: true, status: responseStatus, headers: emptyHeaders ? {} : { 'content-type': 'application/json',
+                return route.fulfill({ json: { success: true, status: responseStatus, headers: emptyHeaders ? 'invalid headers' : { 'content-type': 'application/json',
                     'x-total-count': '1', 'x-page': '1', 'x-limit': '20', 'x-total-pages': '1' }, body: responseBody, durationMs: responseDuration } });
             }
             if (action === 'stop' && stopError) return route.fulfill({ status: 503, json: { success: false } });

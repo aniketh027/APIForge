@@ -253,7 +253,10 @@ async function sendLive() {
         const duration = Number.isFinite(data.durationMs) && data.durationMs >= 0 ? ` · ${data.durationMs} ms` : '';
         status.textContent = 'HTTP ' + data.status + (phrases[data.status] ? ' ' + phrases[data.status] : '') + duration;
         response.append(status);
-        const headerLines = Object.entries(data.headers || {}).map(([name, value]) => name + ': ' + value);
+        const headersMap = data.headers;
+        const headerLines = headersMap && typeof headersMap === 'object' && !Array.isArray(headersMap)
+            ? Object.entries(headersMap).map(([name, value]) => name + ': ' + value)
+            : [];
         if (headerLines.length) {
             const headers = document.createElement('pre');
             headers.className = 'live-response-headers';
