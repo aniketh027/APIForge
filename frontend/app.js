@@ -219,7 +219,7 @@ async function sendLive() {
         path = path.replace('{' + input.dataset.liveParam + '}', encodeURIComponent(input.value));
     }
     const queryInput = document.getElementById('live-query');
-    const query = queryInput.value.replace(/^\?/, '');
+    const query = queryInput.value.trimStart().replace(/^\?/, '');
     if (/^[a-z][a-z0-9+.-]*:\/\/|^\/\/|[#\r\n]/i.test(query)) {
         message.textContent = 'Enter a query component, such as limit=20&page=1.';
         queryInput.focus();
