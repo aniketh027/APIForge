@@ -1056,7 +1056,7 @@ function highlightSQL(sql) {
     const types = ['INT', 'INTEGER', 'VARCHAR', 'CHAR', 'FLOAT', 'REAL', 'BOOLEAN', 'ENUM', 'TEXT', 'DATE', 'TIMESTAMP', 'TIMESTAMPTZ', 'DATETIME', 'UUID'];
 
     // Tokenize original text once so keywords cannot rewrite strings or markup.
-    const tokens = /(--[^\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\b[A-Z_][A-Z_0-9]*\b)/gi;
+    const tokens = /(--[^\r\n]*|\/\*[\s\S]*?\*\/|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\b[A-Z_][A-Z_0-9]*\b)/gi;
     let result = '', offset = 0;
     for (const match of sql.matchAll(tokens)) {
         result += escapeHtml(sql.slice(offset, match.index));

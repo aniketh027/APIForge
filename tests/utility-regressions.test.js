@@ -596,6 +596,12 @@ test('diagnostic excerpts strip CRLF only from the displayed lines and keep care
     ]);
 });
 
+test('SQL highlighting resumes after either line ending', () => {
+    const html = browser().highlightSQL('-- comment\rSELECT 1;\r\n-- other\nSELECT 2;');
+    assert.equal((html.match(/class="sql-keyword">SELECT</g) || []).length, 2);
+    assert.match(html, /class="sql-comment">-- comment<\/span>/);
+});
+
 test('SQL styling is case insensitive and keeps the original spelling', () => {
     const html = browser().highlightSQL('create TABLE item (a Integer DEFAULT \'null\')');
     assert.match(html, /class="sql-keyword">create</);
