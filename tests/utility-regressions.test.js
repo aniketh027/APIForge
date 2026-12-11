@@ -39,6 +39,8 @@ test('user error formatting consistently returns text', () => {
     assert.equal(formatUserFacingError({message: 42}), '42');
     assert.equal(formatUserFacingError({userMessage: 17}), '17');
     assert.equal(formatUserFacingError(new Error('Semantic Error: invalid')), 'invalid');
+    assert.equal(formatUserFacingError({ userMessage: '  ', message: 'Semantic Error: invalid' }), 'invalid');
+    assert.equal(formatUserFacingError({ userMessage: false, message: 'Fallback' }), 'Fallback');
 });
 
 test('SQL highlighting preserves literals, quoted identifiers and comments', () => {
