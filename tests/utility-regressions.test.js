@@ -563,6 +563,8 @@ test('phase labels stay readable when an optional phase is not a string', () => 
     const app = browser();
     assert.equal(app.formatPhaseName(42), 'Compiler');
     assert.equal(app.formatPhaseName(''), 'Compiler');
+    assert.equal(app.formatPhaseName('  '), 'Compiler');
+    assert.equal(app.formatPhaseName(' ir '), 'IR');
     assert.equal(app.formatPhaseName('codegen'), 'CodeGen');
 });
 

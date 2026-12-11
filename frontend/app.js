@@ -441,9 +441,10 @@ function applyPhaseStatuses(phases, isSuccess, failingPhase, phaseStates) {
 }
 
 function formatPhaseName(phase) {
+    phase = typeof phase === 'string' ? phase.trim() : '';
     if (phase === 'codegen') return 'CodeGen';
     if (phase === 'ir') return 'IR';
-    return typeof phase === 'string' && phase ? phase.charAt(0).toUpperCase() + phase.slice(1) : 'Compiler';
+    return phase ? phase.charAt(0).toUpperCase() + phase.slice(1) : 'Compiler';
 }
 
 function setupPhaseClickHandlers() {
