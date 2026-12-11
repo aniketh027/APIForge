@@ -112,6 +112,8 @@ async function main() {
         responseStatus = '200'; await send();
         assert.match(await pane.locator('#live-message').textContent(), /invalid HTTP status/);
         assert.equal(await pane.locator('#live-response').textContent(), '');
+        responseStatus = 103; responseBody = { ignored: true }; await send();
+        assert.equal(await pane.locator('.live-response-body').count(), 0);
         responseStatus = 204; responseDuration = -1; responseBody = null; emptyHeaders = true; await send();
         assert.equal(await pane.locator('#live-response').textContent(), 'HTTP 204 No Content');
         responseDuration = 12;

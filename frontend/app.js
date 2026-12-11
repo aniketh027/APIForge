@@ -263,7 +263,7 @@ async function sendLive() {
             headers.textContent = headerLines.join('\n');
             response.append(headers);
         }
-        if (![204, 205, 304].includes(data.status) && data.body !== undefined) {
+        if (entry.method !== 'HEAD' && data.status >= 200 && ![204, 205, 304].includes(data.status) && data.body !== undefined) {
             const content = document.createElement('pre');
             content.className = 'live-response-body';
             content.textContent = typeof data.body === 'string' ? data.body : JSON.stringify(data.body, null, 2);
