@@ -456,6 +456,10 @@ test('responses without phase metadata clear the running pipeline message', () =
     assert.equal(pipeline.textContent, 'All phases completed');
 });
 
+test('entities with no field rows do not render a blank symbol table', () => {
+    assert.match(browser().renderSymbolTable({Item:{fields:{}}}), /No symbols to display/);
+});
+
 test('symbol previews render only valid source lines', () => {
     const app = browser();
     for (const line of [undefined, -2, 1.5, '2']) {

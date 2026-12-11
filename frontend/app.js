@@ -884,6 +884,7 @@ function renderSymbolTable(symbolTable) {
         });
     });
 
+    if (!rows) return '<p class="output-placeholder">No symbols to display.</p>';
     return `<div class="table-shell"><table class="symbol-table" aria-label="Compiler symbols">
         <thead><tr><th scope="col">Entity</th><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Constraints</th><th scope="col">Validations</th><th scope="col">Default</th><th scope="col">Line</th></tr></thead>
         <tbody>${rows}</tbody>
