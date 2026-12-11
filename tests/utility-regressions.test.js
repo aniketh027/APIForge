@@ -253,6 +253,14 @@ test('the editor indents on plain Tab and lets Shift+Tab navigate away', () => {
     assert.equal(inputEvents[0].bubbles, true);
 });
 
+test('unknown compiler targets do not invalidate the current workspace', () => {
+    const app = browser();
+    app.invalidateCompilation = () => assert.fail('Unknown target invalidated the workspace');
+    app.selectTarget('sqlite');
+    app.selectTarget('constructor');
+    assert.equal(vm.runInContext('selectedTarget', app), 'mysql');
+});
+
 test('an unavailable output tab keeps the currently selected output visible', () => {
     const app = browser({
         document: {

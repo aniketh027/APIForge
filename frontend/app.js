@@ -284,7 +284,7 @@ async function sendLive() {
 }
 
 function selectTarget(target) {
-    if (target === selectedTarget) return;
+    if (!Object.hasOwn(TARGET_LABELS, target) || target === selectedTarget) return;
     selectedTarget = target;
     targetButtons.forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.target === target));
