@@ -282,6 +282,15 @@ test('the Live API builder uses the same OpenAPI operations as the Endpoints pan
     assert.equal(vm.runInContext('Boolean(liveOperations[0].operation.requestBody)', app), true);
 });
 
+test('repeated Live API path parameters share a single input', () => {
+    const parameters = {};
+    const nodes = { 'live-parameters': parameters, 'live-body-control': {}, 'live-body': {} };
+    const app = browser({ document: { getElementById: id => nodes[id], querySelectorAll: () => [], addEventListener() {} } });
+    vm.runInContext("liveOperations = [{path:'/items/{id}/related/{id}',operation:{}}]", app);
+    app.renderLiveParameters();
+    assert.equal((parameters.innerHTML.match(/data-live-param="id"/g) || []).length, 1);
+});
+
 test('editor errors use valid integer coordinates and render legacy numeric messages', () => {
     const editor = { value: 'abc' };
     const errorPanel = { classList: { add() {} } };

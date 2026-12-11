@@ -168,7 +168,7 @@ function renderLiveUI() {
 
 function renderLiveParameters() {
     const entry = liveOperations[liveSelectedEndpoint];
-    const parameters = [...entry.path.matchAll(/\{([^}]+)\}/g)].map(match => match[1]);
+    const parameters = [...new Set(Array.from(entry.path.matchAll(/\{([^}]+)\}/g), match => match[1]))];
     document.getElementById('live-parameters').innerHTML = parameters.map((name, index) =>
         `<label for="live-param-${index}">Path parameter: ${escapeHtml(name)}</label><input id="live-param-${index}" data-live-param="${escapeHtml(name)}" required>`).join('');
     document.getElementById('live-body-control').hidden = !entry.operation.requestBody;
@@ -216,7 +216,7 @@ async function sendLive() {
     let path = entry.path, body;
     for (const input of document.querySelectorAll('[data-live-param]')) {
         if (!input.value.trim()) { message.textContent = 'Enter path parameter: ' + input.dataset.liveParam; input.focus(); return; }
-        path = path.replace('{' + input.dataset.liveParam + '}', encodeURIComponent(input.value));
+        path = path.replaceAll('{' + input.dataset.liveParam + '}', encodeURIComponent(input.value));
     }
     const queryInput = document.getElementById('live-query');
     const query = queryInput.value.trimStart().replace(/^\?/, '');
