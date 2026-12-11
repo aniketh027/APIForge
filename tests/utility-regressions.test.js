@@ -601,6 +601,14 @@ test('ZIP names that encode to identical Unicode bytes cannot coexist', () => {
     assert.throws(() => app.createZip([{path:'a\uD800.txt',content:''},{path:'a\uFFFD.txt',content:''}]), /distinct nonempty names/);
 });
 
+test('generated API previews keep usable files when given incomplete entries', () => {
+    const app = browser();
+    assert.match(app.renderAPIFiles({ length: 2 }), /No API files generated/);
+    const html = app.renderAPIFiles([null, { path: 'missing.js' }, { path: 'app.js', content: '' }]);
+    assert.match(html, /app\.js/);
+    assert.doesNotMatch(html, /missing\.js/);
+});
+
 test('dedicated generated file previews handle absent or incomplete file lists', () => {
     const app = browser();
     assert.match(app.renderSQL(null), /No SQL generated/);

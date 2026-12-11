@@ -1075,9 +1075,10 @@ function highlightSQL(sql) {
 // ═════════════════════════════════════════════════════════════
 
 function renderAPIFiles(files) {
-    const apiFiles = (files || []).filter(f =>
-        f.path !== 'database/schema.sql' && f.path !== 'swagger.json'
-    );
+    const apiFiles = Array.isArray(files) ? files.filter(file =>
+        typeof file?.path === 'string' && file.path.trim() && typeof file.content === 'string'
+        && file.path !== 'database/schema.sql' && file.path !== 'swagger.json'
+    ) : [];
 
     if (apiFiles.length === 0) {
         return '<p class="output-placeholder">No API files generated.</p>';
