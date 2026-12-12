@@ -646,3 +646,13 @@ test('IR field previews retain valid metadata alongside incomplete entries', () 
     assert.match(html, /MIN 0/);
     assert.doesNotMatch(html, /REQUIRED|undefined/);
 });
+
+test('empty compiler phase states fall back to legacy execution flags', () => {
+    const app = browser();
+    const statuses = {};
+    app.setPhaseStatus = (phase, status) => { statuses[phase] = status; };
+    app.applyPhaseStatuses({ lexer: true, parser: false }, false, 'parser', {});
+    assert.equal(statuses.lexer, 'success');
+    assert.equal(statuses.parser, 'error');
+    assert.equal(statuses.codegen, 'skipped');
+});

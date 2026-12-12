@@ -401,7 +401,7 @@ function resetAllStatus() {
 }
 
 function applyPhaseStatuses(phases, isSuccess, failingPhase, phaseStates) {
-    if (phaseStates) {
+    if (phaseStates && PHASE_ORDER.some(phase => Object.hasOwn(phaseStates, phase))) {
         PHASE_ORDER.forEach(phase => setPhaseStatus(phase,
             phaseStates[phase] === 'succeeded' ? 'success' : phaseStates[phase] === 'failed' ? 'error' : 'skipped'));
         if (pipelineState) pipelineState.textContent = isSuccess ? 'All phases completed' : `${formatPhaseName(failingPhase || 'compiler')} failed`;
