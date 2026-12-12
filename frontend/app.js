@@ -904,14 +904,15 @@ function renderIR(ir, label) {
         if (inst.op === 'CREATE_ENTITY') {
             html += `<div class="ir-instruction">${num}<div class="ir-content"><span class="ir-op">CREATE_ENTITY</span> <span class="ir-entity">${escapeHtml(inst.entity)}</span></div></div>`;
         } else if (inst.op === 'ADD_FIELD') {
-            const cStr = inst.constraints && inst.constraints.length > 0
+            const cStr = Array.isArray(inst.constraints) && inst.constraints.length > 0
                 ? ` <span class="ir-constraint">[${escapeHtml(inst.constraints.join(', '))}]</span>`
                 : '';
-            let vStr = '';
-            if (Array.isArray(inst.validations) && inst.validations.length > 0) {
-                const vals = inst.validations.map(v => `${v.type} ${v.value}`).join(', ');
-                vStr = ` <span class="ir-validation">[${escapeHtml(vals)}]</span>`;
-            }
+            const validations = Array.isArray(inst.validations)
+                ? inst.validations.filter(validation => typeof validation?.type === 'string')
+                : [];
+            const vStr = validations.length
+                ? ` <span class="ir-validation">[${escapeHtml(validations.map(v => `${v.type} ${v.value}`).join(', '))}]</span>`
+                : '';
             let dStr = '';
             if (inst.defaultValue !== null && inst.defaultValue !== undefined) {
                 const defVal = typeof inst.defaultValue.value === 'string' ? `"${inst.defaultValue.value}"` : inst.defaultValue.value;

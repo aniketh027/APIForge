@@ -1,6 +1,7 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const vm = require('node:vm');
 
 const Lexer = require('../src/lexer/lexer');
 const Parser = require('../src/parser/parser');
@@ -276,11 +277,17 @@ phase('frontend', () => {
     test('keeps independent DSL coverage and generic validation renderers length-aware', () => {
         const frontend = fs.readFileSync(path.join(__dirname, '..', 'frontend', 'app.js'), 'utf8');
         const { PROFESSOR_SOURCE } = require('./frontend-source-fixtures');
-        const ast = Parser.parse(Lexer.tokenize(PROFESSOR_SOURCE));
+        const { ast, ir } = compile(PROFESSOR_SOURCE);
         const name = ast.entities[0].fields.find(field => field.name === 'name');
         assert.deepEqual(name.validations, [{ type: 'MIN_LENGTH', value: 2 }, { type: 'MAX_LENGTH', value: 80 }]);
-        assert(frontend.includes('field.validations.map(v => `${v.type} ${v.value}`)'));
-        assert(frontend.includes('inst.validations.map(v => `${v.type} ${v.value}`)'));
+        const app = vm.createContext({
+            document: { getElementById: () => null, querySelectorAll: () => [], addEventListener() {} },
+            window: { addEventListener() {} }
+        });
+        vm.runInContext(frontend, app);
+        for (const html of [app.renderAST(ast), app.renderIR(ir, 'IR')]) {
+            assert.match(html, /MIN_LENGTH 2, MAX_LENGTH 80/);
+        }
     });
 });
 

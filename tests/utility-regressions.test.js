@@ -636,3 +636,13 @@ test('dedicated generated file previews handle absent or incomplete file lists',
     assert.match(app.renderSwagger([null]), /No Swagger spec generated/);
     assert.match(app.renderSQL([null, { path: 'database/schema.sql', content: 'SELECT 1;' }]), /SELECT/);
 });
+
+test('IR field previews retain valid metadata alongside incomplete entries', () => {
+    const html = browser().renderIR({ instructions: [{
+        op: 'ADD_FIELD', entity: 'User', field: 'name', dataType: 'STRING',
+        constraints: 'REQUIRED', validations: [null, {}, { type: 'MIN', value: 0 }]
+    }] }, 'IR');
+    assert.match(html, /ADD_FIELD.*name/);
+    assert.match(html, /MIN 0/);
+    assert.doesNotMatch(html, /REQUIRED|undefined/);
+});
