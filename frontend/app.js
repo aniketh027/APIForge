@@ -1227,7 +1227,8 @@ async function readCompilerResponse(response) {
     if (typeof data?.success !== 'boolean'
         || (data.success && (!response.ok || !Array.isArray(data.generatedFiles)
             || (data.tokens != null && !Array.isArray(data.tokens))
-            || data.generatedFiles.some(file => !file || typeof file.path !== 'string' || typeof file.content !== 'string')))) {
+            || data.generatedFiles.some(file => typeof file?.path !== 'string' || !file.path.trim()
+                || typeof file.content !== 'string')))) {
         throw new InvalidCompilerResponse('Invalid compiler response.');
     }
     return data;
