@@ -656,3 +656,9 @@ test('empty compiler phase states fall back to legacy execution flags', () => {
     assert.equal(statuses.parser, 'error');
     assert.equal(statuses.codegen, 'skipped');
 });
+
+test('SQL comments suppress keyword styling until their closing delimiter or end of input', () => {
+    const html = browser().highlightSQL('/* closed */ SELECT 1; /* SELECT &\nCREATE');
+    assert.equal((html.match(/class="sql-keyword">SELECT/g) || []).length, 1);
+    assert.match(html, /<span class="sql-comment">\/\* SELECT &amp;\nCREATE<\/span>$/);
+});
