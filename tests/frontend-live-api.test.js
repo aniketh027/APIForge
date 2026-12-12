@@ -121,6 +121,8 @@ async function main() {
         assert.equal(await pane.locator('.live-response-headers').count(), 0);
         emptyHeaders = false;
         responseStatus = 400; responseBody = { error: 'Rejected value' }; await send(); assert.match(await pane.locator('#live-response').textContent(), /HTTP 400 Bad Request/);
+        assert.equal(await pane.getByRole('region', { name: 'Response headers' }).getAttribute('tabindex'), '0');
+        assert.equal(await pane.getByRole('region', { name: 'Response body' }).getAttribute('tabindex'), '0');
         for (const header of ['x-total-count: 1', 'x-page: 1', 'x-limit: 20', 'x-total-pages: 1']) assert((await pane.locator('.live-response-headers').textContent()).includes(header));
         holdRequest = true;
         await pane.locator('#live-send').click();

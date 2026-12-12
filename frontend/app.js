@@ -260,12 +260,18 @@ async function sendLive() {
         if (headerLines.length) {
             const headers = document.createElement('pre');
             headers.className = 'live-response-headers';
+            headers.tabIndex = 0;
+            headers.setAttribute('role', 'region');
+            headers.setAttribute('aria-label', 'Response headers');
             headers.textContent = headerLines.join('\n');
             response.append(headers);
         }
         if (entry.method !== 'HEAD' && data.status >= 200 && ![204, 205, 304].includes(data.status) && data.body !== undefined) {
             const content = document.createElement('pre');
             content.className = 'live-response-body';
+            content.tabIndex = 0;
+            content.setAttribute('role', 'region');
+            content.setAttribute('aria-label', 'Response body');
             content.textContent = typeof data.body === 'string' ? data.body : JSON.stringify(data.body, null, 2);
             response.append(content);
         }
