@@ -127,8 +127,13 @@ async function main() {
         await until(() => releaseRequest);
         assert.equal(await pane.locator('#live-endpoint').isDisabled(), true);
         assert.equal(await pane.locator('#live-response').textContent(), '');
+        const pendingRequestCount = liveCount('request');
+        await page.evaluate(() => {
+            document.getElementById('live-send').dispatchEvent(new Event('click'));
+        });
         releaseRequest();
         await until(async () => !await pane.locator('#live-endpoint').isDisabled());
+        assert.equal(liveCount('request'), pendingRequestCount);
         await choose('GET', '/users');
         assert.equal(await pane.locator('#live-response').textContent(), '');
         await choose('GET', '/users/{id}');

@@ -209,7 +209,8 @@ async function startLive() {
 }
 
 async function sendLive() {
-    if (!liveSessionId || !liveCurrent()) return;
+    const send = document.getElementById('live-send');
+    if (!liveSessionId || !liveCurrent() || !send || send.disabled) return;
     const entry = liveOperations[liveSelectedEndpoint];
     const revision = liveRevision, sessionId = liveSessionId;
     const message = document.getElementById('live-message');
@@ -235,7 +236,6 @@ async function sendLive() {
             return;
         }
     }
-    const send = document.getElementById('live-send');
     const endpoint = document.getElementById('live-endpoint');
     send.disabled = true;
     endpoint.disabled = true;
