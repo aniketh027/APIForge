@@ -317,7 +317,9 @@ window.APIForgeProjects = (() => {
         dialog.addEventListener('close', () => {
             if (['list', 'load'].includes(operation?.kind)) { ++generation; operation = null; }
             preview = null; render();
-            if (opener?.isConnected && !opener.disabled) opener.focus();
+            if (opener?.isConnected && !opener.disabled && opener.getClientRects().length) opener.focus();
+            else element('project-open').focus();
+            opener = null;
         });
         dialog.addEventListener('keydown', event => {
             if (event.key !== 'Tab' || event.isComposing || event.ctrlKey || event.altKey || event.metaKey) return;

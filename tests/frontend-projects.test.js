@@ -334,6 +334,7 @@ async function failuresAndUncertainty() {
         await choose(page, 'inspect'); assert.equal(await page.locator('#project-preview-source').textContent(), 'saved');
         await confirm(page, false, () => page.locator('#project-load-snapshot').click()); assert.deepEqual(await state(page), before);
         await confirm(page, true, () => page.locator('#project-load-snapshot').click()); delete fake.hooks.save;
+        await page.waitForFunction(() => document.activeElement === document.getElementById('project-open'));
         // A real HTTP mutation commits, but Playwright drops its acknowledgement.
         await choose(page, 'new'); await name(page).fill('Unacknowledged first save'); await editor(page).fill('preserve me');
         await page.route('**/api/projects', async route => {
