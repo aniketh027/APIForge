@@ -662,3 +662,18 @@ test('SQL comments suppress keyword styling until their closing delimiter or end
     assert.equal((html.match(/class="sql-keyword">SELECT/g) || []).length, 1);
     assert.match(html, /<span class="sql-comment">\/\* SELECT &amp;\nCREATE<\/span>$/);
 });
+
+test('an incomplete AST keeps named entities, fields and relationships visible', () => {
+    const app = browser();
+    const html = app.renderAST({
+        entities: [null, { name: 'Item', fields: [null, { name: 'value', dataType: 'STRING',
+            constraints: 'REQUIRED', validations: [null, { type: 'MIN_LENGTH', value: 0 }, { type: 'MAX_LENGTH' }] }] }],
+        relations: [null, { name: 'RELATED', sourceEntity: 'Item', targetEntity: 'Item' }]
+    });
+    assert.match(html, /"Item"/);
+    assert.match(html, />value</);
+    assert.match(html, />RELATED</);
+    assert.match(html, /MIN_LENGTH 0/);
+    assert.doesNotMatch(html, /REQUIRED|MAX_LENGTH|undefined/);
+    assert.match(app.renderAST({ entities: [null] }), /No AST to display/);
+});

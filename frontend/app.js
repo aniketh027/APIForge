@@ -727,36 +727,36 @@ function renderTokens(tokens) {
 // ═════════════════════════════════════════════════════════════
 
 function renderAST(ast) {
-    if (!Array.isArray(ast?.entities)) {
+    const entities = Array.isArray(ast?.entities) ? ast.entities.filter(entity => typeof entity?.name === 'string') : [];
+    if (!entities.length) {
         return '<p class="output-placeholder">No AST to display.</p>';
     }
 
     let html = '<div class="ast-tree">';
     html += '<div class="ast-node ast-root">Program</div>';
 
-    const hasRelations = Array.isArray(ast.relations) && ast.relations.length > 0;
+    const relations = Array.isArray(ast.relations)
+        ? ast.relations.filter(relation => typeof relation?.name === 'string') : [];
+    const hasRelations = relations.length > 0;
     const lineLabel = line => Number.isInteger(line) && line > 0
         ? ` <span class="ast-line">(line ${line})</span>` : '';
 
-    ast.entities.forEach((entity, eIdx) => {
-        const isLast = !hasRelations && (eIdx === ast.entities.length - 1);
+    entities.forEach((entity, eIdx) => {
+        const isLast = !hasRelations && (eIdx === entities.length - 1);
         const prefix = isLast ? '└── ' : '├── ';
         const childPrefix = isLast ? '    ' : '│   ';
 
         html += `<div class="ast-node">${prefix}Entity: <span class="ast-entity">"${escapeHtml(entity.name)}"</span>${lineLabel(entity.line)}</div>`;
 
-        const fields = Array.isArray(entity.fields) ? entity.fields : [];
+        const fields = Array.isArray(entity.fields) ? entity.fields.filter(field => typeof field?.name === 'string') : [];
         fields.forEach((field, fIdx) => {
             const isLastField = fIdx === fields.length - 1;
             const fPrefix = isLastField ? '└── ' : '├── ';
-            const constraints = field.constraints && field.constraints.length > 0
+            const constraints = Array.isArray(field.constraints) && field.constraints.length > 0
                 ? ` <span class="ast-constraint">[${escapeHtml(field.constraints.join(', '))}]</span>`
                 : '';
-            let valStr = '';
-            if (Array.isArray(field.validations) && field.validations.length > 0) {
-                const vals = field.validations.map(v => `${v.type} ${v.value}`).join(', ');
-                valStr = ` <span class="symbol-validation">[${escapeHtml(vals)}]</span>`;
-            }
+            const validations = formatPreviewValidations(field.validations);
+            const valStr = validations ? ` <span class="symbol-validation">[${escapeHtml(validations)}]</span>` : '';
             let defStr = '';
             if (field.defaultValue !== null && field.defaultValue !== undefined) {
                 const defVal = typeof field.defaultValue.value === 'string' ? `"${field.defaultValue.value}"` : field.defaultValue.value;
@@ -767,8 +767,8 @@ function renderAST(ast) {
     });
 
     if (hasRelations) {
-        ast.relations.forEach((rel, rIdx) => {
-            const isLast = rIdx === ast.relations.length - 1;
+        relations.forEach((rel, rIdx) => {
+            const isLast = rIdx === relations.length - 1;
             const prefix = isLast ? '└── ' : '├── ';
             html += `<div class="ast-node">${prefix}Relation: <span class="ast-entity">${escapeHtml(rel.sourceEntity)}</span> --<span class="ast-field">${escapeHtml(rel.name)}</span>--> <span class="ast-entity">${escapeHtml(rel.targetEntity)}</span> <span class="ast-constraint">[${escapeHtml(rel.relationType)}]</span>${lineLabel(rel.line)}</div>`;
         });
@@ -789,6 +789,12 @@ function displayDataType(field) {
     const members = Array.isArray(field.enumValues)
         ? field.enumValues.filter(value => typeof value === 'string') : [];
     return members.length ? `ENUM(${members.map(value => JSON.stringify(value)).join(', ')})` : 'ENUM';
+}
+
+function formatPreviewValidations(validations) {
+    if (!Array.isArray(validations)) return '';
+    return validations.filter(validation => typeof validation?.type === 'string' && validation.type.trim() && validation.value !== undefined)
+        .map(({ type, value }) => `${type} ${value}`).join(', ');
 }
 
 // Logical model only: declaration order and relationships come directly from AST.
@@ -913,12 +919,8 @@ function renderIR(ir, label) {
             const cStr = Array.isArray(inst.constraints) && inst.constraints.length > 0
                 ? ` <span class="ir-constraint">[${escapeHtml(inst.constraints.join(', '))}]</span>`
                 : '';
-            const validations = Array.isArray(inst.validations)
-                ? inst.validations.filter(validation => typeof validation?.type === 'string')
-                : [];
-            const vStr = validations.length
-                ? ` <span class="ir-validation">[${escapeHtml(validations.map(v => `${v.type} ${v.value}`).join(', '))}]</span>`
-                : '';
+            const validations = formatPreviewValidations(inst.validations);
+            const vStr = validations ? ` <span class="ir-validation">[${escapeHtml(validations)}]</span>` : '';
             let dStr = '';
             if (inst.defaultValue !== null && inst.defaultValue !== undefined) {
                 const defVal = typeof inst.defaultValue.value === 'string' ? `"${inst.defaultValue.value}"` : inst.defaultValue.value;
