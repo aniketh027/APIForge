@@ -677,3 +677,14 @@ test('an incomplete AST keeps named entities, fields and relationships visible',
     assert.doesNotMatch(html, /REQUIRED|MAX_LENGTH|undefined/);
     assert.match(app.renderAST({ entities: [null] }), /No AST to display/);
 });
+
+test('symbol rows skip missing fields and keep the entity label on the first valid field', () => {
+    const html = browser().renderSymbolTable({ Item: { fields: {
+        unavailable: null,
+        id: { dataType: 'INT', constraints: 'REQUIRED', validations: [null, { type: 'MIN', value: 0 }] }
+    } } });
+    assert.match(html, /class="symbol-entity">Item</);
+    assert.match(html, /class="symbol-field">id</);
+    assert.match(html, /class="symbol-validation">MIN 0</);
+    assert.doesNotMatch(html, /unavailable|REQUIRED/);
+});

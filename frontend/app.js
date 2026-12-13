@@ -871,15 +871,12 @@ function renderSymbolTable(symbolTable) {
     Object.keys(symbolTable).forEach(entityName => {
         const entity = symbolTable[entityName];
         if (!entity || !entity.fields) return;
-        const fieldNames = Object.keys(entity.fields);
-        fieldNames.forEach((fieldName, fIdx) => {
-            const field = entity.fields[fieldName];
-            const constraints = field.constraints && field.constraints.length > 0
+        const fields = Object.entries(entity.fields).filter(([, field]) => field && typeof field === 'object' && !Array.isArray(field));
+        fields.forEach(([fieldName, field], fIdx) => {
+            const constraints = Array.isArray(field.constraints) && field.constraints.length > 0
                 ? field.constraints.map(c => `<span class="symbol-constraint">${escapeHtml(c)}</span>`).join(', ')
                 : '—';
-            const validations = Array.isArray(field.validations) && field.validations.length > 0
-                ? field.validations.map(v => `${v.type} ${v.value}`).join(', ')
-                : '—';
+            const validations = formatPreviewValidations(field.validations) || '—';
             const defaultVal = (field.defaultValue !== null && field.defaultValue !== undefined)
                 ? (typeof field.defaultValue.value === 'string' ? `"${field.defaultValue.value}"` : String(field.defaultValue.value))
                 : '—';
