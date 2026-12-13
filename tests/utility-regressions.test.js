@@ -688,3 +688,24 @@ test('symbol rows skip missing fields and keep the entity label on the first val
     assert.match(html, /class="symbol-validation">MIN 0</);
     assert.doesNotMatch(html, /unavailable|REQUIRED/);
 });
+
+test('phase shortcuts scroll to errors without animation when reduced motion is enabled', () => {
+    for (const [reducedMotion, behavior] of [[true, 'instant'], [false, 'smooth']]) {
+        let click, scroll;
+        const errorPanel = { classList: { contains: () => true }, scrollIntoView: options => { scroll = options; } };
+        const app = browser({
+            document: {
+                getElementById: id => id === 'error-panel' ? errorPanel : null,
+                querySelectorAll: selector => selector === '.status-item'
+                    ? [{ addEventListener: (_, handler) => { click = handler; }, getAttribute: () => 'parser' }]
+                    : [],
+                addEventListener() {}
+            },
+            window: { matchMedia: () => ({ matches: reducedMotion }) }
+        });
+        app.setupPhaseClickHandlers();
+        click();
+        assert.equal(scroll.behavior, behavior);
+        assert.equal(scroll.block, 'nearest');
+    }
+});

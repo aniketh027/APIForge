@@ -461,7 +461,8 @@ function setupPhaseClickHandlers() {
                 switchTab(PHASE_TAB_MAP[phase]);
             }
             if (errorPanel.classList.contains('visible')) {
-                errorPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                errorPanel.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'nearest' });
             }
         });
     });
