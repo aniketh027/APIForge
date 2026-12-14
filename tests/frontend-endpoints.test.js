@@ -127,7 +127,7 @@ async function main() {
             await page.locator('#tab-api').click();
             const files = data.generatedFiles.filter(file => !['database/schema.sql', 'swagger.json'].includes(file.path));
             assert.deepEqual(await page.locator('#output-api .api-file-header > span:first-child').allTextContents(), files.map(file => file.path));
-            assert.deepEqual(await page.locator('#output-api pre').allTextContents(), files.map(file => file.content.replace(/\r\n/g, '\n')));
+            assert.deepEqual(await page.locator('#output-api pre').allTextContents(), files.map(file => file.content));
             await page.locator('#tab-swagger').click();
             assert.deepEqual(JSON.parse(await page.locator('#output-swagger pre').textContent()), swaggerFrom(data));
             await page.locator('#status-codegen').click();

@@ -176,10 +176,8 @@ async function main() {
             const apiFiles = data.generatedFiles.filter(file => file.path !== 'database/schema.sql' && file.path !== 'swagger.json');
             assert.equal(await page.locator('#output-api .api-file').count(), apiFiles.length);
             assert.deepEqual(await page.locator('#output-api .api-file-header > span:first-child').allTextContents(), apiFiles.map(file => file.path));
-            // HTML parsing normalizes CRLF in generated snippets to LF. The exact
-            // response/download payload is checked above without normalization.
             assert.deepEqual(await page.locator('#output-api pre').allTextContents(),
-                apiFiles.map(file => file.content.replace(/\r\n/g, '\n')));
+                apiFiles.map(file => file.content));
             await page.locator('#tab-swagger').click();
             assert.deepEqual(JSON.parse(await page.locator('#output-swagger pre').textContent()), swagger);
             console.log(`PASS: ${TARGET_LABELS[target]} demo, six phases, three entities, both relationships, real SQL/driver/API files/OpenAPI`);

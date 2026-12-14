@@ -724,3 +724,8 @@ test('schema diagram relationship lookup keeps the first card when names repeat'
     assert.ok(path(base));
     assert.equal(path(duplicate), path(base));
 });
+
+test('generated file preview markup preserves source carriage returns for copy', () => {
+    const html = browser().renderAPIFiles([{ path: 'example.js', content: 'one\r\ntwo\rthree & #13;' }]);
+    assert.match(html, /data-copy-source>\none&#13;\ntwo&#13;three &amp; #13;/);
+});

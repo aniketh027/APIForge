@@ -1119,7 +1119,7 @@ function renderAPIFiles(files) {
                     <span class="code-file-meta">Generated file</span>
                     ${renderCopyControl(file.path)}
                 </div>
-                <pre${/\.md$/i.test(file.path) ? ' class="api-file-markdown"' : ''} data-copy-source>\n${escapeHtml(file.content)}</pre>
+                <pre${/\.md$/i.test(file.path) ? ' class="api-file-markdown"' : ''} data-copy-source>\n${escapeHtml(file.content).replace(/\r/g, '&#13;')}</pre>
             </div>
         </div>`;
     }).join('');

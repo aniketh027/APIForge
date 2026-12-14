@@ -34,7 +34,7 @@ async function main() {
             // Native Windows clipboard reads normalize LF to CRLF. Check the
             // exact write payload above, and the real clipboard text below.
             const clipboard = await page.evaluate(() => navigator.clipboard.readText());
-            assert.equal(clipboard.replace(/\r\n/g, '\n'), expected);
+            assert.equal(clipboard.replace(/\r\n/g, '\n'), expected.replace(/\r\n/g, '\n'));
         }
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
@@ -52,7 +52,7 @@ async function main() {
         const files = [
             { path: 'README.md', content: `# Read me\n\n${longText}\n    Indented prose\n` },
             { path: 'docs/guide.MD', content: `${longText}\n` },
-            { path: 'src/long.js', content: `const value = "${'x'.repeat(8000)}";\n\t// <tag> & exact whitespace\n` },
+            { path: 'src/long.js', content: `const value = "${'x'.repeat(8000)}";\r\n\t// <tag> & exact whitespace\n` },
             { path: 'package.json', content: JSON.stringify({ value: 'x'.repeat(8000) }) + '\n' },
             { path: '.env.example', content: `VALUE=${'x'.repeat(8000)}\n` },
             { path: 'config/settings.yaml', content: `value: ${'x'.repeat(8000)}\n` },
