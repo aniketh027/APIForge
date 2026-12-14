@@ -634,6 +634,8 @@ test('dedicated generated file previews handle absent or incomplete file lists',
     const app = browser();
     assert.match(app.renderSQL(null), /No SQL generated/);
     assert.match(app.renderSwagger([null]), /No Swagger spec generated/);
+    assert.match(app.renderSwagger([{ path: 'swagger.json' }]), /No Swagger spec generated/);
+    assert.match(app.renderSwagger([{ path: 'swagger.json', content: '  \n' }]), /No Swagger spec generated/);
     assert.match(app.renderSQL([null, { path: 'database/schema.sql', content: 'SELECT 1;' }]), /SELECT/);
 });
 

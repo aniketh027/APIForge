@@ -1151,9 +1151,12 @@ function renderEndpoints(files) {
 
 function renderSwagger(files) {
     const swaggerFile = findGeneratedFile(files, 'swagger.json');
-    if (!swaggerFile) return '<p class="output-placeholder">No Swagger spec generated.</p>';
+    const raw = swaggerFile?.content;
+    if (raw == null || (typeof raw === 'string' && !raw.trim())) {
+        return '<p class="output-placeholder">No Swagger spec generated.</p>';
+    }
 
-    let content = swaggerFile.content;
+    let content = raw;
     try {
         if (typeof content === 'string') {
             content = JSON.stringify(JSON.parse(content), null, 2);
