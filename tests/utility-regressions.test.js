@@ -729,3 +729,13 @@ test('generated file preview markup preserves source carriage returns for copy',
     const html = browser().renderAPIFiles([{ path: 'example.js', content: 'one\r\ntwo\rthree & #13;' }]);
     assert.match(html, /data-copy-source>\none&#13;\ntwo&#13;three &amp; #13;/);
 });
+
+test('explicit legacy failure phases are matched after trimming whitespace', () => {
+    const app = browser();
+    const statuses = {};
+    app.setPhaseStatus = (phase, status) => { statuses[phase] = status; };
+    app.applyPhaseStatuses({}, false, '  parser  ');
+    assert.equal(statuses.lexer, 'success');
+    assert.equal(statuses.parser, 'error');
+    assert.equal(statuses.semantic, 'skipped');
+});

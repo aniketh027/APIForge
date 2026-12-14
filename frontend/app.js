@@ -429,7 +429,8 @@ function applyPhaseStatuses(phases, isSuccess, failingPhase, phaseStates) {
     }
 
     // Determine the failing phase index
-    let failedIndex = failingPhase ? PHASE_ORDER.indexOf(failingPhase) : -1;
+    const phaseName = typeof failingPhase === 'string' ? failingPhase.trim() : '';
+    let failedIndex = PHASE_ORDER.indexOf(phaseName);
     if (failedIndex === -1) {
         failedIndex = PHASE_ORDER.findIndex(p => phases[p] === false);
     }
@@ -446,7 +447,7 @@ function applyPhaseStatuses(phases, isSuccess, failingPhase, phaseStates) {
         }
     });
 
-    if (pipelineState) pipelineState.textContent = `${formatPhaseName(failingPhase || PHASE_ORDER[failedIndex] || 'compiler')} failed`;
+    if (pipelineState) pipelineState.textContent = `${formatPhaseName(phaseName || PHASE_ORDER[failedIndex] || 'compiler')} failed`;
 }
 
 function formatPhaseName(phase) {
