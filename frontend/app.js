@@ -1530,8 +1530,11 @@ function indentEditor(event) {
     event.preventDefault();
     const start = editor.selectionStart;
     const end = editor.selectionEnd;
+    const { scrollTop, scrollLeft } = editor;
     editor.value = editor.value.substring(0, start) + '    ' + editor.value.substring(end);
     editor.selectionStart = editor.selectionEnd = start + 4;
+    editor.scrollTop = scrollTop;
+    editor.scrollLeft = scrollLeft;
     editor.dispatchEvent(new Event('input', { bubbles: true }));
 }
 

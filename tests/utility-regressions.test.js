@@ -749,3 +749,21 @@ test('compile summary counts named AST records without counting missing entries'
         assert.match(content.innerHTML, new RegExp(`data-summary-metric="${metric}"><span class="summary-value">1</span> <span class="summary-label">${label}</span>`));
     }
 });
+
+test('Tab indentation restores both scroll offsets if rewriting the editor moves them', () => {
+    let text = 'ENTITY Item';
+    const editor = {
+        get value() { return text; },
+        set value(next) { text = next; this.scrollTop = this.scrollLeft = 0; },
+        selectionStart: 7, selectionEnd: 7, scrollTop: 240, scrollLeft: 70,
+        dispatchEvent() {}
+    };
+    const app = browser({
+        document: { getElementById: id => id === 'dsl-editor' ? editor : null, querySelectorAll: () => [], addEventListener() {} },
+        Event
+    });
+    app.indentEditor({ key: 'Tab', preventDefault() {} });
+    assert.equal(editor.value, 'ENTITY     Item');
+    assert.equal(editor.scrollTop, 240);
+    assert.equal(editor.scrollLeft, 70);
+});
