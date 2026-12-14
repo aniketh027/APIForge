@@ -1039,8 +1039,8 @@ textarea:focus-visible,
 /* Technical tables */
 
 .table-shell {
-    min-width: 620px;
-    overflow: hidden;
+    min-width: 0;
+    overflow-x: auto;
     border: 1px solid var(--border);
     border-radius: var(--radius-md);
     background: var(--surface-1);
@@ -1049,6 +1049,7 @@ textarea:focus-visible,
 .token-table,
 .symbol-table {
     width: 100%;
+    min-width: 620px;
     border-collapse: collapse;
     font-family: var(--font-mono);
     font-size: 12px;

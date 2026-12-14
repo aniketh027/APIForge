@@ -718,7 +718,7 @@ function renderTokens(tokens) {
         </tr>`;
     }).join('');
 
-    return `<div class="table-shell"><table class="token-table" aria-label="Compiler tokens">
+    return `<div class="table-shell" tabindex="0" role="region" aria-label="Compiler token table"><table class="token-table" aria-label="Compiler tokens">
         <thead><tr><th scope="col" aria-label="Token number">#</th><th scope="col">Type</th><th scope="col">Value</th><th scope="col">Location</th></tr></thead>
         <tbody>${rows}</tbody>
     </table></div>`;
@@ -896,7 +896,7 @@ function renderSymbolTable(symbolTable) {
     });
 
     if (!rows) return '<p class="output-placeholder">No symbols to display.</p>';
-    return `<div class="table-shell"><table class="symbol-table" aria-label="Compiler symbols">
+    return `<div class="table-shell" tabindex="0" role="region" aria-label="Compiler symbol table"><table class="symbol-table" aria-label="Compiler symbols">
         <thead><tr><th scope="col">Entity</th><th scope="col">Field</th><th scope="col">Type</th><th scope="col">Constraints</th><th scope="col">Validations</th><th scope="col">Default</th><th scope="col">Line</th></tr></thead>
         <tbody>${rows}</tbody>
     </table></div>`;

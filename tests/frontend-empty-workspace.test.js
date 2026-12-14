@@ -242,6 +242,11 @@ async function main() {
         await page.keyboard.press('Enter');
         assert.equal(await page.locator('#tab-symboltable').getAttribute('aria-selected'), 'true');
         assert.equal(await page.locator('#tab-symboltable').evaluate(node => node === document.activeElement), true);
+        const symbols = page.getByRole('region', { name: 'Compiler symbol table' });
+        assert.equal(await symbols.getAttribute('tabindex'), '0');
+        await page.setViewportSize({ width: 390, height: 900 });
+        assert.equal(await symbols.evaluate(node => node.scrollWidth > node.clientWidth), true);
+        await page.setViewportSize({ width: 1440, height: 1000 });
 
         // Programmatic Tab insertion must invalidate just like ordinary typing.
         await editor.focus(); await page.keyboard.press('Tab');
