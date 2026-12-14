@@ -482,13 +482,12 @@ function renderSummary(data = {}, target = 'mysql') {
     if (!summaryPanel || !summaryContent) return;
     const targetLabel = target === 'postgres' ? 'PostgreSQL' : 'MySQL';
 
-    const entitiesCount = (data.ast && Array.isArray(data.ast.entities))
-        ? data.ast.entities.length
-        : (data.symbolTable ? Object.keys(data.symbolTable).length : 0);
+    const entities = Array.isArray(data.ast?.entities) ? namedAstNodes(data.ast.entities) : null;
+    const entitiesCount = entities ? entities.length : Object.keys(data.symbolTable || {}).length;
 
     let fieldsCount = 0;
-    if (data.ast && Array.isArray(data.ast.entities)) {
-        fieldsCount = data.ast.entities.reduce((sum, e) => sum + (e && Array.isArray(e.fields) ? e.fields.length : 0), 0);
+    if (entities) {
+        fieldsCount = entities.reduce((sum, entity) => sum + namedAstNodes(entity.fields).length, 0);
     } else if (data.symbolTable) {
         Object.keys(data.symbolTable).forEach(eName => {
             if (data.symbolTable[eName] && data.symbolTable[eName].fields) {
@@ -505,7 +504,7 @@ function renderSummary(data = {}, target = 'mysql') {
     const warnings = Array.isArray(data.warnings)
         ? data.warnings.filter(warning => typeof warning?.message === 'string' && warning.message.trim()) : [];
     const warningsCount = warnings.length;
-    const relationshipsCount = Array.isArray(data.ast && data.ast.relations) ? data.ast.relations.length : 0;
+    const relationshipsCount = namedAstNodes(data.ast?.relations).length;
     const endpointInfo = getGeneratedEndpointInfo(data.generatedFiles);
     const endpointsValue = endpointInfo.status === 'available' ? endpointInfo.endpoints.length : 'Unavailable';
     const endpointLabel = endpointInfo.status === 'available' && endpointsValue === 1 ? 'endpoint' : 'endpoints';
@@ -530,6 +529,10 @@ function renderSummary(data = {}, target = 'mysql') {
             ${renderWarnings(warnings)}
         </div>
     `;
+}
+
+function namedAstNodes(nodes) {
+    return Array.isArray(nodes) ? nodes.filter(node => typeof node?.name === 'string') : [];
 }
 
 // Shared pure OpenAPI extraction; no source parsing or route-generation assumptions.
@@ -733,7 +736,7 @@ function renderTokens(tokens) {
 // ═════════════════════════════════════════════════════════════
 
 function renderAST(ast) {
-    const entities = Array.isArray(ast?.entities) ? ast.entities.filter(entity => typeof entity?.name === 'string') : [];
+    const entities = namedAstNodes(ast?.entities);
     if (!entities.length) {
         return '<p class="output-placeholder">No AST to display.</p>';
     }
@@ -741,8 +744,7 @@ function renderAST(ast) {
     let html = '<div class="ast-tree">';
     html += '<div class="ast-node ast-root">Program</div>';
 
-    const relations = Array.isArray(ast.relations)
-        ? ast.relations.filter(relation => typeof relation?.name === 'string') : [];
+    const relations = namedAstNodes(ast.relations);
     const hasRelations = relations.length > 0;
     const lineLabel = line => Number.isInteger(line) && line > 0
         ? ` <span class="ast-line">(line ${line})</span>` : '';
@@ -754,7 +756,7 @@ function renderAST(ast) {
 
         html += `<div class="ast-node">${prefix}Entity: <span class="ast-entity">"${escapeHtml(entity.name)}"</span>${lineLabel(entity.line)}</div>`;
 
-        const fields = Array.isArray(entity.fields) ? entity.fields.filter(field => typeof field?.name === 'string') : [];
+        const fields = namedAstNodes(entity.fields);
         fields.forEach((field, fIdx) => {
             const isLastField = fIdx === fields.length - 1;
             const fPrefix = isLastField ? '└── ' : '├── ';

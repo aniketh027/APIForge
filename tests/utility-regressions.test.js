@@ -739,3 +739,13 @@ test('explicit legacy failure phases are matched after trimming whitespace', () 
     assert.equal(statuses.parser, 'error');
     assert.equal(statuses.semantic, 'skipped');
 });
+
+test('compile summary counts named AST records without counting missing entries', () => {
+    const content = {};
+    const nodes = { 'compilation-summary': { classList: { add() {} } }, 'compilation-summary-content': content };
+    const app = browser({ document: { getElementById: id => nodes[id], querySelectorAll: () => [], addEventListener() {} } });
+    app.renderSummary({ ast: { entities: [null, { name: 'Item', fields: [null, { name: 'id' }] }], relations: [null, { name: 'links' }] } });
+    for (const [metric, label] of [['entities', 'entity'], ['fields', 'field'], ['relationships', 'relationship']]) {
+        assert.match(content.innerHTML, new RegExp(`data-summary-metric="${metric}"><span class="summary-value">1</span> <span class="summary-label">${label}</span>`));
+    }
+});
