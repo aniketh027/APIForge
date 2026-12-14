@@ -14,7 +14,7 @@ async function main() {
         browser = await chromium.launch({ headless: true, ...(process.env.APIFORGE_BROWSER_EXECUTABLE ? { executablePath: process.env.APIFORGE_BROWSER_EXECUTABLE } : {}) });
         const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
         const errors = [], calls = []; page.on('pageerror', error => errors.push(error.message));
-        let holdRequest = false, releaseRequest, malformedStart = false, expiredStart = false, stopError = false;
+        let holdRequest = false, releaseRequest, malformedStart = false, expiredStart = false, stopError = false, holdStop = false, releaseStop;
         let startError, requestError, emptyHeaders = false, responseStatus = 200, responseDuration = 12, responseBody = { data: [{ name: 'Demo User' }] }, holdStart, releaseStart, sequence = 0;
         await page.route('**/api/live/*', async route => {
             const action = route.request().url().split('/').at(-1);
@@ -36,7 +36,13 @@ async function main() {
                 return route.fulfill({ json: { success: true, status: responseStatus, headers: emptyHeaders ? 'invalid headers' : { 'content-type': 'application/json',
                     'x-total-count': '1', 'x-page': '1', 'x-limit': '20', 'x-total-pages': '1' }, body: responseBody, durationMs: responseDuration } });
             }
-            if (action === 'stop' && stopError) return route.fulfill({ status: 503, json: { success: false } });
+            if (action === 'stop') {
+                if (holdStop) {
+                    await new Promise(resolve => { releaseStop = resolve; });
+                    holdStop = false;
+                }
+                if (stopError) return route.fulfill({ status: 503, json: { success: false } });
+            }
             return route.fulfill({ json: { success: true } });
         });
         await page.route('**/favicon.ico', route => route.fulfill({ status: 204 }));
@@ -158,7 +164,14 @@ async function main() {
         await tab.click(); assert.equal(await pane.locator('#live-start').count(), 0); assert.match(await pane.textContent(), /Compile successfully/);
         await compile(); await start(); stops = liveCount('stop'); await page.getByRole('button', { name: 'PostgreSQL', exact: true }).click(); await until(() => liveCount('stop') > stops);
         await tab.click(); assert.match(await pane.textContent(), /Compile successfully/); assert.equal(await pane.locator('#live-start').count(), 0);
-        await compile(); await start(); stops = liveCount('stop'); await compile(); await until(() => liveCount('stop') > stops);
+        await compile(); await start(); holdStop = true;
+        await editor.fill(SIMPLE + '\nemail STRING');
+        await until(() => releaseStop);
+        await compile();
+        assert.equal(await pane.locator('#live-start').isDisabled(), true);
+        assert.equal(await pane.locator('#live-status').textContent(), 'Stopping…');
+        releaseStop();
+        await until(async () => !await pane.locator('#live-start').isDisabled());
         await start(); stops = liveCount('stop');
         await page.getByRole('button', { name: 'Clear', exact: true }).click();
         await until(() => liveCount('stop') > stops);

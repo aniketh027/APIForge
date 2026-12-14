@@ -76,6 +76,7 @@ let liveRevision = 0;
 let liveState = 'Not running';
 let liveMessage = '';
 let liveExpiryTimer = null;
+let liveStopPending = null;
 let liveSelectedEndpoint = 0;
 
 function liveCurrent() {
@@ -97,23 +98,25 @@ async function liveCall(action, body, keepalive = false) {
 }
 
 function invalidateLive(message = '', keepalive = false) {
-    const revision = ++liveRevision;
+    liveRevision++;
     clearTimeout(liveExpiryTimer);
     const sessionId = liveSessionId;
     liveSessionId = null;
-    liveState = sessionId ? 'Stopping…' : 'Not running';
+    liveState = sessionId || liveStopPending ? 'Stopping…' : 'Not running';
     liveMessage = message;
+    if (sessionId) {
+        const stop = liveCall('stop', { sessionId }, keepalive);
+        liveStopPending = stop;
+        const settle = confirmed => {
+            if (liveStopPending !== stop) return;
+            liveStopPending = null;
+            liveState = confirmed ? 'Stopped / expired' : 'Stop unconfirmed';
+            if (!confirmed && !liveMessage) liveMessage = 'The server did not confirm that the live API stopped.';
+            renderLiveUI();
+        };
+        stop.then(() => settle(true), () => settle(false));
+    }
     renderLiveUI();
-    if (sessionId) liveCall('stop', { sessionId }, keepalive).then(() => {
-        if (revision !== liveRevision) return;
-        liveState = 'Stopped / expired';
-        renderLiveUI();
-    }).catch(() => {
-        if (revision !== liveRevision) return;
-        liveState = 'Stop unconfirmed';
-        liveMessage = 'The server did not confirm that the live API stopped.';
-        renderLiveUI();
-    });
 }
 
 function captureLiveCompilation(data, source, target) {
@@ -176,7 +179,7 @@ function renderLiveParameters() {
 }
 
 async function startLive() {
-    if (!liveCurrent() || liveSessionId || liveState === 'Starting…') return;
+    if (!liveCurrent() || liveSessionId || liveStopPending || !liveOperations.length || liveState === 'Starting…') return;
     const revision = ++liveRevision;
     const source = lastCompiledSource, target = lastCompiledTarget;
     liveState = 'Starting…'; liveMessage = ''; renderLiveUI();
