@@ -238,6 +238,11 @@ async function main() {
             assert.equal(await page.locator('#status-' + phase).getAttribute('aria-controls'), 'output-' + output);
         }
 
+        await page.locator('#status-semantic').focus();
+        await page.keyboard.press('Enter');
+        assert.equal(await page.locator('#tab-symboltable').getAttribute('aria-selected'), 'true');
+        assert.equal(await page.locator('#tab-symboltable').evaluate(node => node === document.activeElement), true);
+
         // Programmatic Tab insertion must invalidate just like ordinary typing.
         await editor.focus(); await page.keyboard.press('Tab');
         await assertInvalidated('Source changed');

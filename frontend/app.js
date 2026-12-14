@@ -455,14 +455,15 @@ function formatPhaseName(phase) {
 
 function setupPhaseClickHandlers() {
     document.querySelectorAll('.status-item').forEach(item => {
-        item.addEventListener('click', () => {
+        item.addEventListener('click', event => {
             const phase = item.getAttribute('data-phase');
-            if (phase && PHASE_TAB_MAP[phase]) {
-                switchTab(PHASE_TAB_MAP[phase]);
-            }
+            const tabId = Object.hasOwn(PHASE_TAB_MAP, phase) ? PHASE_TAB_MAP[phase] : null;
+            if (tabId) switchTab(tabId);
             if (errorPanel.classList.contains('visible')) {
                 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 errorPanel.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth', block: 'nearest' });
+            } else if (event.detail === 0 && tabId) {
+                document.getElementById('tab-' + tabId)?.focus();
             }
         });
     });
