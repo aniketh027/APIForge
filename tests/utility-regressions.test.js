@@ -487,6 +487,9 @@ test('the optimizer preview reports missing output without claiming that optimiz
     assert.match(app.renderOptimizedIR({ optimizations: [{ pass: 'Example' }] }), /No Optimized IR to display/);
     assert.doesNotMatch(app.renderOptimizedIR({}), /already optimal|applied/);
     assert.match(app.renderOptimizedIR({ optimizedIR: { instructions: [] } }), /No optimizations required/);
+    const incomplete = app.renderOptimizedIR({ optimizedIR: { instructions: [null, { op: ' ' }] } });
+    assert.match(incomplete, /No Optimized IR to display/);
+    assert.doesNotMatch(incomplete, /already optimal|applied/);
 });
 
 test('summary omits blank warnings while retaining usable warnings', () => {

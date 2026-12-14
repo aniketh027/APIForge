@@ -913,11 +913,15 @@ function renderSymbolTable(symbolTable) {
 // RENDER: IR INSTRUCTIONS
 // ═════════════════════════════════════════════════════════════
 
+function isPreviewInstruction(inst) {
+    return typeof inst?.op === 'string' && inst.op.trim();
+}
+
 function renderIR(ir, label) {
     const instructions = Array.isArray(ir?.instructions) ? ir.instructions : [];
     let html = '';
     instructions.forEach((inst, i) => {
-        if (typeof inst?.op !== 'string' || !inst.op.trim()) return;
+        if (!isPreviewInstruction(inst)) return;
         const num = `<span class="ir-num">${(i + 1).toString().padStart(2, '0')}</span>`;
         if (inst.op === 'CREATE_ENTITY') {
             html += `<div class="ir-instruction">${num}<div class="ir-content"><span class="ir-op">CREATE_ENTITY</span> <span class="ir-entity">${escapeHtml(inst.entity)}</span></div></div>`;
@@ -944,7 +948,10 @@ function renderIR(ir, label) {
 }
 
 function renderOptimizedIR(data) {
-    if (!Array.isArray(data.optimizedIR?.instructions)) return renderIR(null, 'Optimized IR');
+    const instructions = data.optimizedIR?.instructions;
+    if (!Array.isArray(instructions) || (instructions.length && !instructions.some(isPreviewInstruction))) {
+        return renderIR(null, 'Optimized IR');
+    }
 
     let html = '';
 
