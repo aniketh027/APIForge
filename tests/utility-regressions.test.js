@@ -711,3 +711,13 @@ test('phase shortcuts scroll to errors without animation when reduced motion is 
         assert.equal(scroll.block, 'nearest');
     }
 });
+
+test('schema diagram relationship lookup keeps the first card when names repeat', () => {
+    const app = browser();
+    const relation = { name: 'link', sourceEntity: 'Repeated', targetEntity: 'Target', relationType: 'ONE_TO_MANY' };
+    const base = app.renderSchemaDiagram({ entities: [{ name: 'Repeated' }, { name: 'Target' }], relations: [relation] });
+    const duplicate = app.renderSchemaDiagram({ entities: [{ name: 'Repeated' }, { name: 'Target' }, { name: 'Repeated' }], relations: [relation] });
+    const path = html => html.match(/class="schema-connector"[^>]* d="([^"]+)"/)?.[1];
+    assert.ok(path(base));
+    assert.equal(path(duplicate), path(base));
+});

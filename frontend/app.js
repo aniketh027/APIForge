@@ -812,6 +812,10 @@ function renderSchemaDiagram(ast) {
     const relations = Array.isArray(ast?.relations)
         ? ast.relations.filter(relation => relation &&
             ['name', 'sourceEntity', 'targetEntity', 'relationType'].every(key => typeof relation[key] === 'string')) : [];
+    const entityIndex = new Map();
+    entities.forEach(({ name }, index) => {
+        if (!entityIndex.has(name)) entityIndex.set(name, index);
+    });
     const cardWidth = 220, gap = 32;
     const width = entities.length * (cardWidth + gap) - gap;
     const markers = { PRIMARY_KEY: 'PRIMARY KEY', REQUIRED: 'REQUIRED', UNIQUE: 'UNIQUE' };
@@ -839,8 +843,8 @@ function renderSchemaDiagram(ast) {
     }).join('');
     let paths = '';
     const labels = lanes.map(({ relation, labelTop, y }, index) => {
-        const source = entities.findIndex(entity => entity.name === relation.sourceEntity);
-        const target = entities.findIndex(entity => entity.name === relation.targetEntity);
+        const source = entityIndex.get(relation.sourceEntity) ?? -1;
+        const target = entityIndex.get(relation.targetEntity) ?? -1;
         // Separate attachment points also make self and reciprocal relations visible.
         const sourceX = source * (cardWidth + gap) + cardWidth * (2 * index + 1) / (2 * relations.length + 1);
         const targetX = target * (cardWidth + gap) + cardWidth * (2 * index + 2) / (2 * relations.length + 1);
