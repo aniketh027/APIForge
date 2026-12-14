@@ -198,7 +198,14 @@ window.APIForgeProjects = (() => {
         function confirmDiscard() {
             return (!unsaved() && !issue) || window.confirm('Discard the current unsaved project changes and replace this workspace? Your local draft will be lost.');
         }
-        function closeDialog() { if (dialog.open) dialog.close(); }
+        function abandonDialogRead() {
+            if (['list', 'load'].includes(operation?.kind)) { ++generation; operation = null; }
+        }
+        function closeDialog() {
+            if (!dialog.open) return;
+            abandonDialogRead();
+            dialog.close();
+        }
         function install(value) {
             id = value?.id || null; revision = value?.revision || null;
             saved = value ? snapshotOf(value) : null; sourceAnchor = value?.source || '';
@@ -314,8 +321,10 @@ window.APIForgeProjects = (() => {
             if (!preview || !confirmDiscard()) return;
             ++generation; operation = null; install(preview); closeDialog(); tell('Loaded saved revision ' + revision + '.');
         });
+        dialog.addEventListener('cancel', event => { event.preventDefault(); closeDialog(); });
         dialog.addEventListener('close', () => {
-            if (['list', 'load'].includes(operation?.kind)) { ++generation; operation = null; }
+            if (dialog.open) return;
+            abandonDialogRead();
             preview = null; render();
             if (opener?.isConnected && !opener.disabled && opener.getClientRects().length) opener.focus();
             else element('project-open').focus();

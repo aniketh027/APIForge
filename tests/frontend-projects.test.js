@@ -291,9 +291,13 @@ async function asyncSafety() {
         delete fake.hooks.create; await choose(page, 'save'); await saved(page, 2);
         const second = fake.make({ name: '<img src=x onerror="throw Error(1)">', target: 'mysql', source: 'second' });
         const listGate = gate(); fake.hooks.list = () => listGate.promise;
-        await page.locator('#project-open').click(); await page.locator('#project-dialog-close').click();
+        await page.locator('#project-open').click();
+        await page.keyboard.press('Escape');
+        listGate.release();
+        await ready(page);
+        assert.equal(await page.locator('#project-list button').count(), 0);
         await choose(page, 'new'); await name(page).fill('New workspace'); const afterNew = await state(page);
-        listGate.release(); await page.waitForLoadState('networkidle'); assert.deepEqual(await state(page), afterNew);
+        await page.waitForLoadState('networkidle'); assert.deepEqual(await state(page), afterNew);
         assert.equal(await page.locator('#project-dialog').isVisible(), false); assert.equal(await page.locator('#project-list button').count(), 0);
         delete fake.hooks.list;
         await choose(page, 'open'); assert.equal(await page.locator('#project-list img').count(), 0);
