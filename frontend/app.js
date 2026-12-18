@@ -1065,7 +1065,9 @@ async function copyGeneratedCode(button) {
 
 function renderSQL(files) {
     const sqlFile = findGeneratedFile(files, 'database/schema.sql');
-    if (!sqlFile) return '<p class="output-placeholder">No SQL generated.</p>';
+    if (typeof sqlFile?.content !== 'string' || !sqlFile.content.trim()) {
+        return '<p class="output-placeholder">No SQL generated.</p>';
+    }
 
     const highlighted = highlightSQL(sqlFile.content);
     return `<div class="generated-code-block" data-copy-scope>

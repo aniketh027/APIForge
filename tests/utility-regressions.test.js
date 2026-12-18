@@ -636,6 +636,9 @@ test('generated API previews keep usable files when given incomplete entries', (
 test('dedicated generated file previews handle absent or incomplete file lists', () => {
     const app = browser();
     assert.match(app.renderSQL(null), /No SQL generated/);
+    for (const content of [null, '  \n', {}]) {
+        assert.match(app.renderSQL([{ path: 'database/schema.sql', content }]), /No SQL generated/);
+    }
     assert.match(app.renderSwagger([null]), /No Swagger spec generated/);
     assert.match(app.renderSwagger([{ path: 'swagger.json' }]), /No Swagger spec generated/);
     assert.match(app.renderSwagger([{ path: 'swagger.json', content: '  \n' }]), /No Swagger spec generated/);
