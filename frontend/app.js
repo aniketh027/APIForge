@@ -140,7 +140,7 @@ function renderLiveUI() {
     const focused = document.activeElement;
     const restoreAction = pane.contains(focused) && ['live-start', 'live-stop', 'live-status'].includes(focused.id);
     pane.innerHTML = `<div class="live-card">
-        <div class="live-card-heading"><strong>${escapeHtml(TARGET_LABELS[lastCompiledTarget])} · ${liveOperations.length} generated endpoints</strong>
+        <div class="live-card-heading"><strong>${escapeHtml(TARGET_LABELS[lastCompiledTarget])} · ${liveOperations.length} generated ${liveOperations.length === 1 ? 'endpoint' : 'endpoints'}</strong>
             <span id="live-status" role="status" aria-live="polite" tabindex="-1">${escapeHtml(liveState)}</span></div>
         <p>Local disposable runtime. One live API; automatically removed after 15 minutes.</p>
         <p id="live-message" role="status" aria-live="polite">${escapeHtml(current ? liveMessage : 'Source or target changed. Compile again before starting the live API.')}</p>
@@ -974,7 +974,7 @@ function renderOptimizedIR(data) {
     if (optimizations.length > 0) {
         const origCount = Array.isArray(data.ir?.instructions) ? data.ir.instructions.length : '?';
         const optCount = data.optimizedIR.instructions.length;
-        html += `<div class="ir-summary">✓ ${optimizations.length} optimization(s) applied — instructions: ${origCount} → ${optCount}</div>`;
+        html += `<div class="ir-summary">✓ ${optimizations.length} ${optimizations.length === 1 ? 'optimization' : 'optimizations'} applied — instructions: ${origCount} → ${optCount}</div>`;
         optimizations.forEach(opt => {
             html += `<div class="ir-summary">${escapeHtml(opt.pass)}: ${escapeHtml(opt.description)}</div>`;
         });

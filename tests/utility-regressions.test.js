@@ -530,7 +530,7 @@ test('optimizer previews ignore unreadable pass records while retaining valid pa
         optimizedIR: { instructions: [] },
         optimizations: [null, { pass: ' ', description: 'Unattributed' }, { pass: 'Empty', description: '' }, { pass: 'Prune', description: 'Removed duplicates' }]
     });
-    assert.match(html, /1 optimization\(s\)/);
+    assert.match(html, /1 optimization applied/);
     assert.match(html, /Removed duplicates/);
     assert.doesNotMatch(html, /Unattributed|>Empty</);
 });
