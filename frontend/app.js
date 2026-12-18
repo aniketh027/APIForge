@@ -137,9 +137,11 @@ function renderLiveUI() {
     }
     const current = liveCurrent();
     const running = !!liveSessionId;
+    const focused = document.activeElement;
+    const restoreAction = pane.contains(focused) && ['live-start', 'live-stop', 'live-status'].includes(focused.id);
     pane.innerHTML = `<div class="live-card">
         <div class="live-card-heading"><strong>${escapeHtml(TARGET_LABELS[lastCompiledTarget])} · ${liveOperations.length} generated endpoints</strong>
-            <span id="live-status" role="status" aria-live="polite">${escapeHtml(liveState)}</span></div>
+            <span id="live-status" role="status" aria-live="polite" tabindex="-1">${escapeHtml(liveState)}</span></div>
         <p>Local disposable runtime. One live API; automatically removed after 15 minutes.</p>
         <p id="live-message" role="status" aria-live="polite">${escapeHtml(current ? liveMessage : 'Source or target changed. Compile again before starting the live API.')}</p>
         <div class="live-actions"><button id="live-start" class="btn" type="button" ${!current || running || liveState === 'Starting…' || liveState === 'Stopping…' || !liveOperations.length ? 'disabled' : ''}>Start live API</button>
@@ -167,6 +169,10 @@ function renderLiveUI() {
         });
         pane.querySelector('#live-send').addEventListener('click', sendLive);
         renderLiveParameters();
+    }
+    if (restoreAction) {
+        const action = pane.querySelector(running ? '#live-stop' : '#live-start');
+        (action.disabled ? pane.querySelector('#live-status') : action).focus({ preventScroll: true });
     }
 }
 

@@ -159,7 +159,10 @@ async function main() {
         await until(async () => (await pane.locator('#live-status').textContent()) === 'Stop unconfirmed');
         assert.match(await pane.locator('#live-message').textContent(), /did not confirm/);
         stopError = false;
-        await start(); await stop();
+        await pane.locator('#live-start').press('Enter');
+        await until(async () => await pane.locator('#live-stop').evaluate(node => node === document.activeElement));
+        await pane.locator('#live-stop').press('Enter');
+        await until(async () => await pane.locator('#live-start').evaluate(node => node === document.activeElement));
         await start(); let stops = liveCount('stop'); await editor.fill(SIMPLE + '\nemail STRING'); await until(() => liveCount('stop') > stops);
         await tab.click(); assert.equal(await pane.locator('#live-start').count(), 0); assert.match(await pane.textContent(), /Compile successfully/);
         await compile(); await start(); stops = liveCount('stop'); await page.getByRole('button', { name: 'PostgreSQL', exact: true }).click(); await until(() => liveCount('stop') > stops);
