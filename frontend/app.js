@@ -76,6 +76,7 @@ let liveRevision = 0;
 let liveState = 'Not running';
 let liveMessage = '';
 let liveExpiryTimer = null;
+let liveStartPending = false;
 let liveStopPending = null;
 let liveSelectedEndpoint = 0;
 
@@ -102,7 +103,7 @@ function invalidateLive(message = '', keepalive = false) {
     clearTimeout(liveExpiryTimer);
     const sessionId = liveSessionId;
     liveSessionId = null;
-    liveState = sessionId || liveStopPending ? 'Stopping…' : 'Not running';
+    liveState = sessionId || liveStopPending ? 'Stopping…' : liveStartPending ? 'Starting…' : 'Not running';
     liveMessage = message;
     if (sessionId) {
         const stop = liveCall('stop', { sessionId }, keepalive);
@@ -179,7 +180,8 @@ function renderLiveParameters() {
 }
 
 async function startLive() {
-    if (!liveCurrent() || liveSessionId || liveStopPending || !liveOperations.length || liveState === 'Starting…') return;
+    if (!liveCurrent() || liveSessionId || liveStartPending || liveStopPending || !liveOperations.length) return;
+    liveStartPending = true;
     const revision = ++liveRevision;
     const source = lastCompiledSource, target = lastCompiledTarget;
     liveState = 'Starting…'; liveMessage = ''; renderLiveUI();
@@ -192,22 +194,26 @@ async function startLive() {
             return;
         }
         if (!sessionId || !Number.isFinite(expiresAt)) {
-            if (sessionId) void liveCall('stop', { sessionId }).catch(() => {});
+            if (sessionId) await liveCall('stop', { sessionId }).catch(() => {});
             throw new Error('The live API returned incomplete session details.');
         }
         const remaining = expiresAt - Date.now();
         if (remaining <= 0) {
-            void liveCall('stop', { sessionId }).catch(() => {});
+            await liveCall('stop', { sessionId }).catch(() => {});
+            if (revision !== liveRevision) return;
             liveState = 'Stopped / expired';
             liveMessage = 'The live API session expired before it became available. Start again.';
-            renderLiveUI();
             return;
         }
-        liveSessionId = sessionId; liveState = 'Running'; renderLiveUI();
+        liveSessionId = sessionId; liveState = 'Running';
         liveExpiryTimer = setTimeout(() => invalidateLive('Live session stopped or expired. Start again.'), remaining);
     } catch (error) {
         if (revision !== liveRevision) return;
-        liveState = 'Error'; liveMessage = error.message; renderLiveUI();
+        liveState = 'Error'; liveMessage = error.message;
+    } finally {
+        liveStartPending = false;
+        if (liveState === 'Starting…') liveState = 'Not running';
+        renderLiveUI();
     }
 }
 

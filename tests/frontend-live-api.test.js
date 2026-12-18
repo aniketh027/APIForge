@@ -178,8 +178,16 @@ async function main() {
         await tab.click(); assert.match(await pane.textContent(), /Compile successfully/);
         await editor.fill(SIMPLE); await compile(); holdStart = true; releaseStart = null;
         await pane.locator('#live-start').click(); await until(() => releaseStart);
-        await editor.fill(SIMPLE + '\nemail STRING'); stops = liveCount('stop'); releaseStart();
-        await until(() => liveCount('stop') > stops); assert.equal(await pane.locator('#live-stop').count(), 0); assert.equal(await pane.locator('#live-start').count(), 0);
+        await editor.fill(SIMPLE + '\nemail STRING');
+        await compile();
+        assert.equal(await pane.locator('#live-start').isDisabled(), true);
+        holdStop = true; releaseStop = null; stops = liveCount('stop'); releaseStart();
+        await until(() => releaseStop);
+        assert.equal(liveCount('stop'), stops + 1);
+        assert.equal(await pane.locator('#live-stop').count(), 0);
+        assert.equal(await pane.locator('#live-start').isDisabled(), true);
+        releaseStop();
+        await until(async () => !await pane.locator('#live-start').isDisabled());
         // Editing while compilation is pending must never enable Live against stale source.
         let releaseCompile;
         await page.route('**/api/compile', async route => { const response = await route.fetch(); await new Promise(resolve => { releaseCompile = resolve; }); await route.fulfill({ response }); });
