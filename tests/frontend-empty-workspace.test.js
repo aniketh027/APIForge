@@ -246,6 +246,8 @@ async function main() {
         assert.equal(await symbols.evaluate(node => node.scrollWidth > node.clientWidth), true);
         await page.setViewportSize({ width: 1440, height: 1000 });
 
+        assert.equal(await page.locator('#compile-btn').getAttribute('aria-keyshortcuts'), 'Control+Enter Meta+Enter');
+
         // Programmatic Tab insertion must invalidate just like ordinary typing.
         await editor.focus(); await page.keyboard.press('Tab');
         await assertInvalidated('Source changed');
