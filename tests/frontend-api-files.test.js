@@ -157,7 +157,7 @@ async function main() {
         const previewContents = await page.evaluate(() => {
             const files = [
                 { path: 'example.js', content: '\n\n// Keep both leading blank lines' },
-                { path: 'database/schema.sql', content: '\nCREATE TABLE sample (id INT);' },
+                { path: 'database/schema.sql', content: '\r\nCREATE TABLE sample (id INT);\r\n' },
                 { path: 'swagger.json', content: '\nInvalid JSON kept as text' }
             ];
             return [renderAPIFiles(files), renderSQL(files), renderSwagger(files)].map(markup => {
@@ -168,7 +168,7 @@ async function main() {
         });
         assert.deepEqual(previewContents, [
             '\n\n// Keep both leading blank lines',
-            '\nCREATE TABLE sample (id INT);',
+            '\r\nCREATE TABLE sample (id INT);\r\n',
             '\nInvalid JSON kept as text'
         ]);
         assert.deepEqual(errors, [], 'Frontend has no console or runtime errors');

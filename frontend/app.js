@@ -1069,7 +1069,7 @@ function renderSQL(files) {
         return '<p class="output-placeholder">No SQL generated.</p>';
     }
 
-    const highlighted = highlightSQL(sqlFile.content);
+    const highlighted = highlightSQL(sqlFile.content).replace(/\r/g, '&#13;');
     return `<div class="generated-code-block" data-copy-scope>
         <div class="code-file-header">
             <span>${escapeHtml(sqlFile.path)}</span>

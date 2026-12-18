@@ -770,3 +770,9 @@ test('Tab indentation restores both scroll offsets if rewriting the editor moves
     assert.equal(editor.scrollTop, 240);
     assert.equal(editor.scrollLeft, 70);
 });
+
+test('SQL previews preserve carriage returns without interrupting highlighting', () => {
+    const html = browser().renderSQL([{ path: 'database/schema.sql', content: '-- note\r\nSELECT 1;\rSELECT 2;' }]);
+    assert.match(html, /-- note<\/span>&#13;\n<span class="sql-keyword">SELECT<\/span> 1;&#13;/);
+    assert.equal((html.match(/class="sql-keyword">SELECT/g) || []).length, 2);
+});
