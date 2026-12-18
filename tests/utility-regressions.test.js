@@ -776,3 +776,22 @@ test('SQL previews preserve carriage returns without interrupting highlighting',
     assert.match(html, /-- note<\/span>&#13;\n<span class="sql-keyword">SELECT<\/span> 1;&#13;/);
     assert.equal((html.match(/class="sql-keyword">SELECT/g) || []).length, 2);
 });
+
+test('compiler previews omit missing default values and retain zero and false', () => {
+    const app = browser();
+    const fields = [
+        { name: 'missing', dataType: 'INT', defaultValue: {} },
+        { name: 'zero', dataType: 'INT', defaultValue: { value: 0 } },
+        { name: 'flag', dataType: 'BOOLEAN', defaultValue: { value: false } }
+    ];
+    const html = [
+        app.renderAST({ entities: [{ name: 'Item', fields }] }),
+        app.renderSymbolTable({ Item: { fields: Object.fromEntries(fields.map(field => [field.name, field])) } }),
+        app.renderIR({ instructions: fields.map(field => ({ ...field, op: 'ADD_FIELD', entity: 'Item', field: field.name })) })
+    ];
+    for (const preview of html) {
+        assert.doesNotMatch(preview, /undefined/);
+        assert.match(preview, />[^<]*\b0\b[^<]*</);
+        assert.match(preview, />[^<]*\bfalse\b[^<]*</);
+    }
+});

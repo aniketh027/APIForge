@@ -778,7 +778,7 @@ function renderAST(ast) {
             const validations = formatPreviewValidations(field.validations);
             const valStr = validations ? ` <span class="symbol-validation">[${escapeHtml(validations)}]</span>` : '';
             let defStr = '';
-            if (field.defaultValue !== null && field.defaultValue !== undefined) {
+            if (field.defaultValue?.value !== undefined) {
                 const defVal = typeof field.defaultValue.value === 'string' ? `"${field.defaultValue.value}"` : field.defaultValue.value;
                 defStr = ` <span class="symbol-default">[DEFAULT ${escapeHtml(String(defVal))}]</span>`;
             }
@@ -901,7 +901,7 @@ function renderSymbolTable(symbolTable) {
                 ? field.constraints.map(c => `<span class="symbol-constraint">${escapeHtml(c)}</span>`).join(', ')
                 : '—';
             const validations = formatPreviewValidations(field.validations) || '—';
-            const defaultVal = (field.defaultValue !== null && field.defaultValue !== undefined)
+            const defaultVal = field.defaultValue?.value !== undefined
                 ? (typeof field.defaultValue.value === 'string' ? `"${field.defaultValue.value}"` : String(field.defaultValue.value))
                 : '—';
 
@@ -947,7 +947,7 @@ function renderIR(ir, label) {
             const validations = formatPreviewValidations(inst.validations);
             const vStr = validations ? ` <span class="ir-validation">[${escapeHtml(validations)}]</span>` : '';
             let dStr = '';
-            if (inst.defaultValue !== null && inst.defaultValue !== undefined) {
+            if (inst.defaultValue?.value !== undefined) {
                 const defVal = typeof inst.defaultValue.value === 'string' ? `"${inst.defaultValue.value}"` : inst.defaultValue.value;
                 dStr = ` <span class="ir-default">[DEFAULT ${escapeHtml(String(defVal))}]</span>`;
             }
