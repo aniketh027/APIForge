@@ -811,3 +811,10 @@ test('optimizer summary counts only displayed instructions on both sides', () =>
     });
     assert.match(html, /instructions: 2 → 1/);
 });
+
+test('SQL preview styles boolean defaults without altering quoted copies', () => {
+    const html = browser().highlightSQL("DEFAULT true, DEFAULT FALSE, DEFAULT 'TRUE'");
+    assert.match(html, /class="sql-keyword">true<\/span>/);
+    assert.match(html, /class="sql-keyword">FALSE<\/span>/);
+    assert.ok(html.endsWith("'TRUE'"));
+});

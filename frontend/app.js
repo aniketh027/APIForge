@@ -1087,7 +1087,7 @@ function renderSQL(files) {
 
 function highlightSQL(sql) {
     const keywords = [
-        'CREATE', 'TABLE', 'DROP', 'IF', 'EXISTS', 'NOT', 'NULL',
+        'CREATE', 'TABLE', 'DROP', 'IF', 'EXISTS', 'NOT', 'NULL', 'TRUE', 'FALSE',
         'PRIMARY', 'KEY', 'AUTO_INCREMENT', 'UNIQUE', 'INSERT',
         'INTO', 'VALUES', 'SELECT', 'FROM', 'WHERE', 'UPDATE',
         'SET', 'DELETE', 'DEFAULT', 'DATABASE', 'USE',
