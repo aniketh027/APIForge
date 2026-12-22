@@ -225,7 +225,7 @@ async function startLive() {
 
 async function sendLive() {
     const send = document.getElementById('live-send');
-    if (!liveSessionId || !liveCurrent() || !send || send.disabled) return;
+    if (!liveSessionId || !liveCurrent() || !send || send.getAttribute('aria-disabled') === 'true') return;
     const entry = liveOperations[liveSelectedEndpoint];
     const revision = liveRevision, sessionId = liveSessionId;
     const message = document.getElementById('live-message');
@@ -252,7 +252,7 @@ async function sendLive() {
         }
     }
     const endpoint = document.getElementById('live-endpoint');
-    send.disabled = true;
+    send.setAttribute('aria-disabled', 'true');
     endpoint.disabled = true;
     document.getElementById('live-status').textContent = 'Sending…'; message.textContent = '';
     const response = document.getElementById('live-response');
@@ -297,7 +297,7 @@ async function sendLive() {
         } else { message.textContent = error.message; document.getElementById('live-status').textContent = 'Error'; }
     } finally {
         if (revision === liveRevision && liveSessionId === sessionId) {
-            send.disabled = false;
+            send.removeAttribute('aria-disabled');
             endpoint.disabled = false;
             if (!message.textContent) document.getElementById('live-status').textContent = 'Running';
         }

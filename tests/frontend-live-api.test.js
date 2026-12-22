@@ -131,9 +131,12 @@ async function main() {
         assert.equal(await pane.getByRole('region', { name: 'Response body' }).getAttribute('tabindex'), '0');
         for (const header of ['x-total-count: 1', 'x-page: 1', 'x-limit: 20', 'x-total-pages: 1']) assert((await pane.locator('.live-response-headers').textContent()).includes(header));
         holdRequest = true;
-        await pane.locator('#live-send').click();
+        const sendButton = pane.locator('#live-send');
+        await sendButton.press('Enter');
         await until(() => releaseRequest);
         assert.equal(await pane.locator('#live-endpoint').isDisabled(), true);
+        assert.equal(await sendButton.getAttribute('aria-disabled'), 'true');
+        assert.equal(await sendButton.evaluate(node => node === document.activeElement), true);
         assert.equal(await pane.locator('#live-response').textContent(), '');
         const pendingRequestCount = liveCount('request');
         await page.evaluate(() => {

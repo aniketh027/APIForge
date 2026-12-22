@@ -471,17 +471,17 @@ textarea:focus-visible,
     transition: color var(--transition), background var(--transition), border-color var(--transition);
 }
 
-.btn:hover:not(:disabled) {
+.btn:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--surface-hover);
     border-color: var(--text-subtle);
     color: var(--text);
 }
 
-.btn:active:not(:disabled) {
+.btn:active:not(:disabled, [aria-disabled="true"]) {
     background: var(--surface-2);
 }
 
-.btn:disabled {
+.btn:is(:disabled, [aria-disabled="true"]) {
     cursor: not-allowed;
     opacity: 0.64;
 }
