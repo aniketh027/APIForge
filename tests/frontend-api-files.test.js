@@ -147,9 +147,11 @@ async function main() {
                     return output.scrollWidth <= output.clientWidth + 1
                         && copy.right <= output.getBoundingClientRect().right;
                 }), `${tab} stays bounded with its copy control visible`);
-                await pane.locator('.copy-control').click();
+                const copy = pane.locator('.copy-control');
+                await copy.press('Enter');
                 await page.waitForFunction(tab => document.querySelector(`#output-${tab} .copy-control.copied`), tab);
                 await assertCopied(original);
+                assert.equal(await copy.evaluate(button => document.activeElement === button), true);
                 if (tab === 'swagger') assert.ok(JSON.parse(original).openapi);
             }
             console.log(`PASS: ${viewport.width}px API file layout, Markdown/code, exact copy, collapse, SQL and OpenAPI`);

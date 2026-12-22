@@ -1000,6 +1000,7 @@ const CHECK_ICON_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="f
 </svg>`;
 
 const copyResetTimers = new WeakMap();
+const pendingCopies = new WeakSet();
 
 function renderCopyControl(label) {
     const safeLabel = escapeHtml(label);
@@ -1043,13 +1044,14 @@ function showCopyFeedback(button, state) {
 }
 
 async function copyGeneratedCode(button) {
-    if (button.disabled) return;
+    if (button.disabled || pendingCopies.has(button)) return;
     const copyScope = button.closest('[data-copy-scope]');
     const source = copyScope && copyScope.querySelector('[data-copy-source]');
     if (!source) return;
 
     if (copyResetTimers.has(button)) resetCopyControl(button);
-    button.disabled = true;
+    pendingCopies.add(button);
+    button.setAttribute('aria-disabled', 'true');
     try {
         if (!navigator.clipboard || typeof navigator.clipboard.writeText !== 'function') {
             throw new Error('Clipboard API unavailable');
@@ -1059,7 +1061,8 @@ async function copyGeneratedCode(button) {
     } catch (error) {
         showCopyFeedback(button, 'failed');
     } finally {
-        button.disabled = false;
+        pendingCopies.delete(button);
+        button.removeAttribute('aria-disabled');
     }
 }
 

@@ -69,7 +69,7 @@ test('pending clipboard write blocks duplicate writes and reenables the button',
     let resolve, calls = 0;
     const app = browser({navigator: {clipboard: {writeText() {calls++; return new Promise(r => { resolve = r; });}}}});
     const button = {disabled:false, closest: () => ({querySelector: () => ({textContent:'exact'})}),
-        dataset:{}, classList:{add(){},remove(){}}, setAttribute(){}};
+        dataset:{}, classList:{add(){},remove(){}}, setAttribute(){}, removeAttribute(){}};
     const first = app.copyGeneratedCode(button);
     await app.copyGeneratedCode(button);
     assert.equal(calls, 1);
@@ -89,16 +89,19 @@ test('copying again retires the previous success label while the write is pendin
     const button = {
         disabled:false, closest: () => ({querySelector: () => ({textContent:'exact'})}),
         dataset:{copyLabel:'schema.sql'}, classList:{add(){},remove(){}},
-        setAttribute(name, value) { attributes[name] = value; }
+        setAttribute(name, value) { attributes[name] = value; },
+        removeAttribute(name) { delete attributes[name]; }
     };
     app.showCopyFeedback(button, 'copied');
     const pending = app.copyGeneratedCode(button);
     assert.deepEqual(cleared, [42]);
     assert.equal(attributes['aria-label'], 'Copy schema.sql');
-    assert.equal(button.disabled, true);
+    assert.equal(button.disabled, false);
+    assert.equal(attributes['aria-disabled'], 'true');
     resolveWrite();
     await pending;
     assert.equal(attributes['aria-label'], 'Copied schema.sql');
+    assert.equal(attributes['aria-disabled'], undefined);
 });
 
 test('Unicode ZIP names carry UTF8 flags in local and central headers', async () => {

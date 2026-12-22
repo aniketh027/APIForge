@@ -1262,7 +1262,12 @@ textarea:focus-visible,
     transition: color var(--transition), background var(--transition), border-color var(--transition);
 }
 
-.copy-control:hover {
+.copy-control[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.64;
+}
+
+.copy-control:hover:not([aria-disabled="true"]) {
     border-color: var(--border);
     background: var(--surface-hover);
     color: var(--text);
