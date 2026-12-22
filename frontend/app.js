@@ -972,8 +972,8 @@ function renderOptimizedIR(data) {
 
     const optimizations = optimizationEntries(data.optimizations);
     if (optimizations.length > 0) {
-        const origCount = Array.isArray(data.ir?.instructions) ? data.ir.instructions.length : '?';
-        const optCount = data.optimizedIR.instructions.length;
+        const origCount = Array.isArray(data.ir?.instructions) ? data.ir.instructions.filter(isPreviewInstruction).length : '?';
+        const optCount = instructions.filter(isPreviewInstruction).length;
         html += `<div class="ir-summary">✓ ${optimizations.length} ${optimizations.length === 1 ? 'optimization' : 'optimizations'} applied — instructions: ${origCount} → ${optCount}</div>`;
         optimizations.forEach(opt => {
             html += `<div class="ir-summary">${escapeHtml(opt.pass)}: ${escapeHtml(opt.description)}</div>`;

@@ -801,3 +801,13 @@ test('compiler previews omit missing default values and retain zero and false', 
         assert.match(preview, />[^<]*\bfalse\b[^<]*</);
     }
 });
+
+test('optimizer summary counts only displayed instructions on both sides', () => {
+    const instruction = { op: 'CREATE_ENTITY', entity: 'Item' };
+    const html = browser().renderOptimizedIR({
+        ir: { instructions: [instruction, {}, instruction] },
+        optimizedIR: { instructions: [null, instruction] },
+        optimizations: [{ pass: 'Deduplicate', description: 'Removed duplicate declaration' }]
+    });
+    assert.match(html, /instructions: 2 → 1/);
+});
