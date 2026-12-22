@@ -160,7 +160,7 @@ async function main() {
             const files = [
                 { path: 'example.js', content: '\n\n// Keep both leading blank lines' },
                 { path: 'database/schema.sql', content: '\r\nCREATE TABLE sample (id INT);\r\n' },
-                { path: 'swagger.json', content: '\nInvalid JSON kept as text' }
+                { path: 'swagger.json', content: '\r\nInvalid JSON kept as text\r\n' }
             ];
             return [renderAPIFiles(files), renderSQL(files), renderSwagger(files)].map(markup => {
                 const container = document.createElement('div');
@@ -171,7 +171,7 @@ async function main() {
         assert.deepEqual(previewContents, [
             '\n\n// Keep both leading blank lines',
             '\r\nCREATE TABLE sample (id INT);\r\n',
-            '\nInvalid JSON kept as text'
+            '\r\nInvalid JSON kept as text\r\n'
         ]);
         assert.deepEqual(errors, [], 'Frontend has no console or runtime errors');
         console.log('PASS: frontend has no console or runtime errors');

@@ -1206,7 +1206,7 @@ function renderSwagger(files) {
                 ${renderCopyControl('swagger.json')}
             </span>
         </div>
-        <pre data-copy-source>\n${escapeHtml(content)}</pre>
+        <pre data-copy-source>\n${escapeHtml(content).replace(/\r/g, '&#13;')}</pre>
     </div>`;
 }
 
