@@ -311,6 +311,9 @@ test('editor errors use valid integer coordinates and render legacy numeric mess
     assert.match(errorPanel.innerHTML, />42</);
     app.showError('parser', [{ message: 'Syntax Error at line 1, column 2: Unexpected token' }]);
     assert.match(errorPanel.innerHTML, /Line 1, Column 2/);
+    app.showError('parser', [{ message: 'Pipeline 1 failed while loading the schema' }]);
+    assert.doesNotMatch(errorPanel.innerHTML, /class="error-location">Line 1/);
+    assert.doesNotMatch(errorPanel.innerHTML, /class="error-excerpt"/);
 });
 
 test('compiler responses preserve HTTP diagnostics and reject invalid response shapes', async () => {

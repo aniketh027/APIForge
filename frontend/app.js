@@ -649,11 +649,11 @@ function showError(phase, errors) {
 
         // Extract line/column from message if not directly set
         if (!err.diagnostic && !line) {
-            const m = message.match(/line\s+(\d+)/i);
+            const m = message.match(/\bline\s+(\d+)\b/i);
             if (m && Number(m[1]) > 0) line = Number(m[1]);
         }
         if (!err.diagnostic && !column) {
-            const m = message.match(/column\s+(\d+)/i);
+            const m = message.match(/\bcolumn\s+(\d+)\b/i);
             if (m && Number(m[1]) > 0) column = Number(m[1]);
         }
 
