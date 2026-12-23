@@ -819,3 +819,12 @@ test('SQL preview styles boolean defaults without altering quoted copies', () =>
     assert.match(html, /class="sql-keyword">FALSE<\/span>/);
     assert.ok(html.endsWith("'TRUE'"));
 });
+
+test('project download safely ignores missing and unusable file lists', () => {
+    const app = browser();
+    app.downloadBlob = () => assert.fail('No generated project available');
+    for (const expression of ['null', '{}', '{ generatedFiles: { length: 1 } }', '{ generatedFiles: [] }']) {
+        vm.runInContext('lastCompileResult = ' + expression, app);
+        app.downloadProject();
+    }
+});

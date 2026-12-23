@@ -1538,13 +1538,14 @@ function downloadBlob(blob, filename) {
 }
 
 function downloadProject() {
-    if (!lastCompileResult?.generatedFiles.length) return;
+    const files = lastCompileResult?.generatedFiles;
+    if (!Array.isArray(files) || !files.length) return;
 
     try {
-        downloadBlob(createZip(lastCompileResult.generatedFiles), 'apiforge-project.zip');
+        downloadBlob(createZip(files), 'apiforge-project.zip');
     } catch (e) {
         const divider = '='.repeat(60);
-        const parts = lastCompileResult.generatedFiles.flatMap(file => [
+        const parts = files.flatMap(file => [
             `${divider}\nFILE: ${file.path}\n${divider}\n\n`,
             file.content,
             '\n\n'
