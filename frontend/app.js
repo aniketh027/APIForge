@@ -152,6 +152,7 @@ function renderLiveUI() {
             <label for="live-query">Query string (optional)</label><input id="live-query" placeholder="limit=20&page=1">
             <div id="live-body-control"><label for="live-body">JSON request body</label><textarea id="live-body" rows="7" spellcheck="false">{}</textarea></div>
             <button id="live-send" class="btn" type="button">Send request</button>
+            <div id="live-http-status" class="sr-only" role="status"></div>
             <div id="live-response" aria-label="Generated API response"></div>
         </div>` : ''}
     </div>`;
@@ -164,6 +165,7 @@ function renderLiveUI() {
             document.getElementById('live-query').value = '';
             document.getElementById('live-body').value = '{}';
             document.getElementById('live-response').replaceChildren();
+            document.getElementById('live-http-status').textContent = '';
             document.getElementById('live-message').textContent = '';
             document.getElementById('live-status').textContent = 'Running';
         });
@@ -256,7 +258,9 @@ async function sendLive() {
     endpoint.disabled = true;
     document.getElementById('live-status').textContent = 'Sending…'; message.textContent = '';
     const response = document.getElementById('live-response');
+    const responseStatus = document.getElementById('live-http-status');
     response.replaceChildren();
+    responseStatus.textContent = '';
     try {
         const data = await liveCall('request', { sessionId, method: entry.method, path, ...(body !== undefined ? { body } : {}) });
         if (revision !== liveRevision || sessionId !== liveSessionId) return;
@@ -268,6 +272,7 @@ async function sendLive() {
         const duration = Number.isFinite(data.durationMs) && data.durationMs >= 0 ? ` · ${data.durationMs} ms` : '';
         status.textContent = 'HTTP ' + data.status + (phrases[data.status] ? ' ' + phrases[data.status] : '') + duration;
         response.append(status);
+        responseStatus.textContent = status.textContent;
         const headersMap = data.headers;
         const headerLines = headersMap && typeof headersMap === 'object' && !Array.isArray(headersMap)
             ? Object.entries(headersMap).map(([name, value]) => name + ': ' + value)

@@ -122,6 +122,7 @@ async function main() {
         assert.equal(await pane.locator('.live-response-body').count(), 0);
         responseStatus = 204; responseDuration = -1; responseBody = null; emptyHeaders = true; await send();
         assert.equal(await pane.locator('#live-response').textContent(), 'HTTP 204 No Content');
+        assert.equal(await pane.locator('#live-http-status[role="status"]').textContent(), 'HTTP 204 No Content');
         responseDuration = 12;
         assert.equal(await pane.locator('.live-response-body').count(), 0);
         assert.equal(await pane.locator('.live-response-headers').count(), 0);
