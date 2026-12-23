@@ -151,6 +151,7 @@ async function main() {
                 await copy.press('Enter');
                 await page.waitForFunction(tab => document.querySelector(`#output-${tab} .copy-control.copied`), tab);
                 await assertCopied(original);
+                assert.match(await pane.locator('.copy-feedback[role="status"]').textContent(), /^Copied /);
                 assert.equal(await copy.evaluate(button => document.activeElement === button), true);
                 if (tab === 'swagger') assert.ok(JSON.parse(original).openapi);
             }

@@ -1016,7 +1016,7 @@ function renderCopyControl(label) {
     const safeLabel = escapeHtml(label);
     return `<button class="copy-control" type="button" data-copy-label="${safeLabel}" aria-label="Copy ${safeLabel}" title="Copy">
         ${COPY_ICON_SVG}
-    </button>`;
+    </button><span class="copy-feedback sr-only" role="status"></span>`;
 }
 
 function resetCopyControl(button) {
@@ -1028,6 +1028,8 @@ function resetCopyControl(button) {
     button.setAttribute('aria-label', `Copy ${label}`);
     button.setAttribute('title', 'Copy');
     button.innerHTML = COPY_ICON_SVG;
+    const feedback = button.nextElementSibling;
+    if (feedback?.classList.contains('copy-feedback')) feedback.textContent = '';
     copyResetTimers.delete(button);
 }
 
@@ -1050,6 +1052,10 @@ function showCopyFeedback(button, state) {
         button.innerHTML = COPY_ICON_SVG;
     }
 
+    const feedback = button.nextElementSibling;
+    if (feedback?.classList.contains('copy-feedback')) {
+        feedback.textContent = state === 'copied' ? `Copied ${label}` : `Copy failed for ${label}`;
+    }
     copyResetTimers.set(button, setTimeout(() => resetCopyControl(button), 1300));
 }
 
