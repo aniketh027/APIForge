@@ -722,7 +722,7 @@ function hideError() {
 // ═════════════════════════════════════════════════════════════
 
 function renderTokens(tokens) {
-    const readable = Array.isArray(tokens) ? tokens.filter(token => typeof token?.type === 'string') : [];
+    const readable = Array.isArray(tokens) ? tokens.filter(token => typeof token?.type === 'string' && token.type.trim()) : [];
     if (readable.length === 0) {
         return '<p class="output-placeholder">No tokens to display.</p>';
     }

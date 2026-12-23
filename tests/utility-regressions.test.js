@@ -485,6 +485,7 @@ test('token previews omit invalid source coordinates and unknown token styles', 
     assert.match(html, /class="table-location">—</);
     assert.match(html, /class="">constructor</);
     assert.match(browser().renderTokens({ length: 2 }), /No tokens to display/);
+    assert.match(browser().renderTokens([{ type: '' }, { type: '  ' }]), /No tokens to display/);
     assert.match(browser().renderTokens([null, {}, { type: 'IDENTIFIER', value: 'Task' }]), />Task</);
 });
 
