@@ -1107,7 +1107,7 @@ function highlightSQL(sql) {
         'PRIMARY', 'KEY', 'AUTO_INCREMENT', 'UNIQUE', 'INSERT',
         'INTO', 'VALUES', 'SELECT', 'FROM', 'WHERE', 'UPDATE',
         'SET', 'DELETE', 'DEFAULT', 'DATABASE', 'USE',
-        'FOREIGN', 'REFERENCES', 'CHECK', 'CASCADE', 'ON', 'AND',
+        'FOREIGN', 'REFERENCES', 'CHECK', 'CASCADE', 'ON', 'AND', 'OR', 'IN', 'IS',
         'ALTER', 'ADD', 'COLUMN', 'CONSTRAINT', 'GENERATED', 'BY', 'AS', 'IDENTITY',
         'SEQUENCE', 'COLLATE', 'BETWEEN', 'INDEX', 'USING', 'BTREE', 'SESSION', 'CHARACTER'
     ];

@@ -828,3 +828,10 @@ test('project download safely ignores missing and unusable file lists', () => {
         app.downloadProject();
     }
 });
+
+test('SQL highlights constraint predicates without restyling identifiers or literals', () => {
+    const html = browser().highlightSQL("CHECK (status IN ('IN') OR note IS NULL)");
+    for (const predicate of ['IN', 'OR', 'IS']) assert.ok(html.includes(`class="sql-keyword">${predicate}<`));
+    assert.ok(html.includes("'IN'"));
+    assert.doesNotMatch(html, /class="sql-keyword">status/);
+});
