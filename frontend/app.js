@@ -1101,18 +1101,18 @@ function renderSQL(files) {
     </div>`;
 }
 
-function highlightSQL(sql) {
-    const keywords = [
-        'CREATE', 'TABLE', 'DROP', 'IF', 'EXISTS', 'NOT', 'NULL', 'TRUE', 'FALSE',
-        'PRIMARY', 'KEY', 'AUTO_INCREMENT', 'UNIQUE', 'INSERT',
-        'INTO', 'VALUES', 'SELECT', 'FROM', 'WHERE', 'UPDATE',
-        'SET', 'DELETE', 'DEFAULT', 'DATABASE', 'USE',
-        'FOREIGN', 'REFERENCES', 'CHECK', 'CASCADE', 'ON', 'AND', 'OR', 'IN', 'IS',
-        'ALTER', 'ADD', 'COLUMN', 'CONSTRAINT', 'GENERATED', 'BY', 'AS', 'IDENTITY',
-        'SEQUENCE', 'COLLATE', 'BETWEEN', 'INDEX', 'USING', 'BTREE', 'SESSION', 'CHARACTER'
-    ];
-    const types = ['INT', 'INTEGER', 'VARCHAR', 'CHAR', 'FLOAT', 'REAL', 'BOOLEAN', 'ENUM', 'TEXT', 'DATE', 'TIMESTAMP', 'TIMESTAMPTZ', 'DATETIME', 'UUID'];
+const SQL_KEYWORDS = new Set([
+    'CREATE', 'TABLE', 'DROP', 'IF', 'EXISTS', 'NOT', 'NULL', 'TRUE', 'FALSE',
+    'PRIMARY', 'KEY', 'AUTO_INCREMENT', 'UNIQUE', 'INSERT',
+    'INTO', 'VALUES', 'SELECT', 'FROM', 'WHERE', 'UPDATE',
+    'SET', 'DELETE', 'DEFAULT', 'DATABASE', 'USE',
+    'FOREIGN', 'REFERENCES', 'CHECK', 'CASCADE', 'ON', 'AND', 'OR', 'IN', 'IS',
+    'ALTER', 'ADD', 'COLUMN', 'CONSTRAINT', 'GENERATED', 'BY', 'AS', 'IDENTITY',
+    'SEQUENCE', 'COLLATE', 'BETWEEN', 'INDEX', 'USING', 'BTREE', 'SESSION', 'CHARACTER'
+]);
+const SQL_TYPES = new Set(['INT', 'INTEGER', 'VARCHAR', 'CHAR', 'FLOAT', 'REAL', 'BOOLEAN', 'ENUM', 'TEXT', 'DATE', 'TIMESTAMP', 'TIMESTAMPTZ', 'DATETIME', 'UUID']);
 
+function highlightSQL(sql) {
     // Tokenize original text once so keywords cannot rewrite strings or markup.
     const tokens = /(--[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)|'(?:''|\\[\s\S]|[^'\\])*'|"(?:""|[^"])*"|`(?:``|[^`])*`|\b[A-Z_][A-Z_0-9]*\b)/gi;
     let result = '', offset = 0;
@@ -1121,7 +1121,7 @@ function highlightSQL(sql) {
         const token = match[0];
         const upper = token.toUpperCase();
         const style = token.startsWith('--') || token.startsWith('/*') ? 'sql-comment'
-            : keywords.includes(upper) ? 'sql-keyword' : types.includes(upper) ? 'sql-type' : null;
+            : SQL_KEYWORDS.has(upper) ? 'sql-keyword' : SQL_TYPES.has(upper) ? 'sql-type' : null;
         const escaped = escapeHtml(token);
         result += style ? `<span class="${style}">${escaped}</span>` : escaped;
         offset = match.index + token.length;

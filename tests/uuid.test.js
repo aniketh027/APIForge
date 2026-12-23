@@ -347,8 +347,15 @@ async function main() {
         const fixtureFiles = compileProject(UUID_RELATION_SOURCE);
         assert(fixtureFiles.some(file => file.path === 'models/User.js'));
         assert(fixtureFiles.some(file => file.path === 'models/Group.js'));
-        assert.match(fixtureFiles.find(file => file.path === 'database/schema.sql').content, /CHAR\(36\)/);
-        assert.match(app, /DATATYPE: 'token-datatype'/); assert.match(app, /const types = .*'CHAR'/);
+        const schema = fixtureFiles.find(file => file.path === 'database/schema.sql').content;
+        assert.match(schema, /CHAR\(36\)/);
+        const preview = vm.createContext({
+            document: { getElementById: () => null, querySelectorAll: () => [], addEventListener() {} },
+            window: { addEventListener() {} }
+        });
+        vm.runInContext(app, preview);
+        assert.match(preview.renderTokens(result.tokens), /class="token-datatype">DATATYPE/);
+        assert.match(preview.highlightSQL(schema), /class="sql-type">CHAR<\/span>\(36\)/);
         const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'apiforge-g25-cli-'));
         try {
             execFileSync(process.execPath, [path.join(root, 'index.js'), path.join(root, 'samples/uuid.apiforge')],
