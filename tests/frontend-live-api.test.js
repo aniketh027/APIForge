@@ -143,6 +143,12 @@ async function main() {
         assert.equal(await sendButton.getAttribute('aria-disabled'), 'true');
         assert.equal(await sendButton.evaluate(node => node === document.activeElement), true);
         assert.equal(await pane.locator('#live-response').textContent(), '');
+        const selectedValue = await pane.locator('#live-endpoint').inputValue();
+        await pane.locator('#live-endpoint').evaluate(select => {
+            select.selectedIndex = -1;
+            select.dispatchEvent(new Event('change'));
+        });
+        assert.equal(await pane.locator('#live-endpoint').inputValue(), selectedValue);
         const pendingRequestCount = liveCount('request');
         await page.evaluate(() => {
             document.getElementById('live-send').dispatchEvent(new Event('click'));

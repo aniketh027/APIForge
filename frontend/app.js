@@ -160,7 +160,12 @@ function renderLiveUI() {
     if (running) {
         pane.querySelector('#live-stop').addEventListener('click', () => invalidateLive());
         pane.querySelector('#live-endpoint').addEventListener('change', event => {
-            liveSelectedEndpoint = Number(event.target.value);
+            const index = event.target.selectedIndex;
+            if (!liveOperations[index]) {
+                event.target.selectedIndex = liveSelectedEndpoint;
+                return;
+            }
+            liveSelectedEndpoint = index;
             renderLiveParameters();
             document.getElementById('live-query').value = '';
             document.getElementById('live-body').value = '{}';
