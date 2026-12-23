@@ -234,6 +234,11 @@ async function sendLive() {
     let path = entry.path, body;
     for (const input of document.querySelectorAll('[data-live-param]')) {
         if (!input.value.trim()) { message.textContent = 'Enter path parameter: ' + input.dataset.liveParam; input.focus(); return; }
+        if (!input.value.isWellFormed()) {
+            message.textContent = 'Enter valid Unicode for path parameter: ' + input.dataset.liveParam;
+            input.focus();
+            return;
+        }
         path = path.replaceAll('{' + input.dataset.liveParam + '}', encodeURIComponent(input.value));
     }
     const queryInput = document.getElementById('live-query');

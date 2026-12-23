@@ -110,6 +110,10 @@ async function main() {
         assert.equal(await pane.locator('#live-body').inputValue(), '{}');
         const noParameter = liveCount('request'); await pane.locator('#live-send').click(); assert.equal(liveCount('request'), noParameter);
         assert.match(await pane.locator('#live-message').textContent(), /Enter path parameter: id/);
+        await pane.locator('[data-live-param]').evaluate(input => { input.value = String.fromCharCode(0xd800); });
+        await pane.locator('#live-send').click();
+        assert.equal(liveCount('request'), noParameter);
+        assert.match(await pane.locator('#live-message').textContent(), /valid Unicode/);
         await page.getByLabel('Path parameter: id', { exact: true }).fill('a&b'); await pane.locator('#live-query').fill('  ?limit=20&page=1');
         responseStatus = 404; responseBody = { success: false, error: 'Missing user' }; await send();
         assert.equal(calls.filter(call => call.action === 'request').at(-1).body.path, '/users/a%26b?limit=20&page=1');
