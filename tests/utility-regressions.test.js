@@ -314,6 +314,9 @@ test('editor errors use valid integer coordinates and render legacy numeric mess
     app.showError('parser', [{ message: 'Pipeline 1 failed while loading the schema' }]);
     assert.doesNotMatch(errorPanel.innerHTML, /class="error-location">Line 1/);
     assert.doesNotMatch(errorPanel.innerHTML, /class="error-excerpt"/);
+    app.showError('parser', [{ message: `Syntax Error at line 1, column ${'9'.repeat(400)}: Invalid value` }]);
+    assert.match(errorPanel.innerHTML, /class="error-location">Line 1</);
+    assert.doesNotMatch(errorPanel.innerHTML, /Infinity/);
 });
 
 test('compiler responses preserve HTTP diagnostics and reject invalid response shapes', async () => {

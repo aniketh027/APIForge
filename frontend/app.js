@@ -658,18 +658,20 @@ function showError(phase, errors) {
 
     const formattedErrors = (errors || []).map(err => {
         const diagnostic = err.diagnostic || err;
-        let line = Number.isInteger(diagnostic.line) && diagnostic.line > 0 ? diagnostic.line : null;
-        let column = Number.isInteger(diagnostic.column) && diagnostic.column > 0 ? diagnostic.column : null;
+        let line = Number.isSafeInteger(diagnostic.line) && diagnostic.line > 0 ? diagnostic.line : null;
+        let column = Number.isSafeInteger(diagnostic.column) && diagnostic.column > 0 ? diagnostic.column : null;
         const message = compilerErrorMessage(err) || 'Unknown compilation error.';
 
         // Extract line/column from message if not directly set
         if (!err.diagnostic && !line) {
             const m = message.match(/\bline\s+(\d+)\b/i);
-            if (m && Number(m[1]) > 0) line = Number(m[1]);
+            const parsed = Number(m?.[1]);
+            if (Number.isSafeInteger(parsed) && parsed > 0) line = parsed;
         }
         if (!err.diagnostic && !column) {
             const m = message.match(/\bcolumn\s+(\d+)\b/i);
-            if (m && Number(m[1]) > 0) column = Number(m[1]);
+            const parsed = Number(m?.[1]);
+            if (Number.isSafeInteger(parsed) && parsed > 0) column = parsed;
         }
 
         if (line) {
