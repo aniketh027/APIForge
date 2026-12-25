@@ -832,7 +832,8 @@ function displayDataType(field) {
 
 function formatPreviewValidations(validations) {
     if (!Array.isArray(validations)) return '';
-    return validations.filter(validation => typeof validation?.type === 'string' && validation.type.trim() && validation.value !== undefined)
+    return validations.filter(validation => typeof validation?.type === 'string' && validation.type.trim()
+        && (validation.value === null || ['string', 'number', 'boolean'].includes(typeof validation.value)))
         .map(({ type, value }) => `${type} ${value}`).join(', ');
 }
 

@@ -853,3 +853,9 @@ test('the SQL preview highlights MySQL table options without restyling their val
     assert.match(html, /class="sql-keyword">ENGINE<\/span>=InnoDB/);
     assert.match(html, /class="sql-keyword">CHARSET<\/span>=utf8mb4/);
 });
+
+test('validation previews ignore unreadable metadata without losing scalar values', () => {
+    const app = browser();
+    const text = app.formatPreviewValidations([{ type: 'BAD', value: { toString: null } }, { type: 'MIN', value: 0 }]);
+    assert.equal(text, 'MIN 0');
+});
