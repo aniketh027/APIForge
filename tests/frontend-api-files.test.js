@@ -139,6 +139,8 @@ async function main() {
                 const pre = pane.locator('pre');
                 const original = await pre.textContent();
                 assert.ok(original.length > 0);
+                assert.equal(await pre.getAttribute('tabindex'), '0');
+                assert.match(await pre.getAttribute('aria-label'), /Generated SQL|OpenAPI specification/);
                 assert.equal(await pre.evaluate(pre => getComputedStyle(pre).whiteSpace), 'pre');
                 assert.equal(await pane.locator('.api-file-markdown').count(), 0);
                 assert.ok(await pane.evaluate(pane => {

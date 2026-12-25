@@ -1104,7 +1104,7 @@ function renderSQL(files) {
                 ${renderCopyControl(sqlFile.path)}
             </span>
         </div>
-        <pre data-copy-source>\n${highlighted}</pre>
+        <pre tabindex="0" role="region" aria-label="Generated SQL" data-copy-source>\n${highlighted}</pre>
     </div>`;
 }
 
@@ -1162,7 +1162,7 @@ function renderAPIFiles(files) {
                     <span class="code-file-meta">Generated file</span>
                     ${renderCopyControl(file.path)}
                 </div>
-                <pre${/\.md$/i.test(file.path) ? ' class="api-file-markdown"' : ''} data-copy-source>\n${escapeHtml(file.content).replace(/\r/g, '&#13;')}</pre>
+                <pre${/\.md$/i.test(file.path) ? ' class="api-file-markdown"' : ''} tabindex="0" role="region" aria-label="Generated file ${escapeHtml(file.path)}" data-copy-source>\n${escapeHtml(file.content).replace(/\r/g, '&#13;')}</pre>
             </div>
         </div>`;
     }).join('');
@@ -1229,7 +1229,7 @@ function renderSwagger(files) {
                 ${renderCopyControl('swagger.json')}
             </span>
         </div>
-        <pre data-copy-source>\n${escapeHtml(content).replace(/\r/g, '&#13;')}</pre>
+        <pre tabindex="0" role="region" aria-label="OpenAPI specification" data-copy-source>\n${escapeHtml(content).replace(/\r/g, '&#13;')}</pre>
     </div>`;
 }
 
