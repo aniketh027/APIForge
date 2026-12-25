@@ -429,6 +429,20 @@ async function layoutKeyboardAndCompilerRace() {
             await page.screenshot({ path: path.join(fixtures, 'project-ui-' + width + '.png'), fullPage: true });
         }
         await page.setViewportSize({ width: 1440, height: 1000 });
+        await choose(page, 'open');
+        const pendingChoice = page.locator('#project-list button[data-project-id="' + seed.id + '"]');
+        const denied = gate();
+        fake.hooks.get = async () => {
+            await denied.promise;
+            throw new ProjectStoreError('PROJECT_NOT_FOUND');
+        };
+        await pendingChoice.press('Enter');
+        assert.equal(await page.locator('#project-dialog-status').evaluate(node => node === document.activeElement), true);
+        denied.release();
+        await ready(page);
+        assert.equal(await pendingChoice.evaluate(node => node === document.activeElement), true);
+        await page.keyboard.press('Escape');
+        delete fake.hooks.get;
         await editor(page).fill(STUDENT_SOURCE); await compile(page);
         const compileGate = gate();
         await page.route('**/api/compile', async route => { const response = await route.fetch(); await compileGate.promise; await route.fulfill({ response }); });
@@ -443,7 +457,9 @@ async function layoutKeyboardAndCompilerRace() {
         await page.unroute('**/api/compile');
         await compile(page); assert.equal(await status(page).textContent(), 'Saved');
         const requests = value.calls.length; await choose(page, 'save'); assert.equal(value.calls.length, requests);
-        assert.deepEqual(page.runtimeErrors, []); assert.deepEqual(page.consoleErrors, []);
+        assert.deepEqual(page.runtimeErrors, []);
+        assert.deepEqual(page.consoleErrors.map(error => error.url), [value.origin + '/api/projects/' + seed.id]);
+        assert.match(page.consoleErrors[0].text, /404/);
         // Project session/source are never persisted by the frontend.
         assert.deepEqual(await page.evaluate(() => ({ local: Object.keys(localStorage), session: Object.keys(sessionStorage), url: location.search, cookies: document.cookie })),
             { local: [], session: [], url: '', cookies: '' });

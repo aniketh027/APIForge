@@ -243,8 +243,12 @@ window.APIForgeProjects = (() => {
         }
         async function loadProject(projectId, inspect = false) {
             if (!inspect && !confirmDiscard()) return;
+            const active = document.activeElement;
+            const choice = list.contains(active) ? active : null;
+            const status = element('project-dialog-status');
             const ticket = begin('load'), version = editVersion;
-            element('project-dialog-status').textContent = 'Loading saved version…';
+            status.textContent = 'Loading saved version…';
+            if (choice) status.focus({ preventScroll: true });
             try {
                 const result = await api.get(projectId);
                 if (!valid(ticket)) return;
@@ -263,8 +267,13 @@ window.APIForgeProjects = (() => {
                     install(result); finish(ticket); closeDialog(); tell('Opened saved revision ' + revision + '.');
                 }
             } catch (error) {
-                if (valid(ticket)) { report(error, 'load'); element('project-dialog-status').textContent = notice; }
-            } finally { finish(ticket); }
+                if (valid(ticket)) { report(error, 'load'); status.textContent = notice; }
+            } finally {
+                finish(ticket);
+                if (valid(ticket) && dialog.open && choice?.isConnected && document.activeElement === status) {
+                    choice.focus({ preventScroll: true });
+                }
+            }
         }
         async function openProjects() {
             if (['save', 'initialize', 'reconnect'].includes(operation?.kind)) return;
