@@ -165,7 +165,10 @@ async function main() {
         const beforeUrl = liveCount('request'); await pane.locator('#live-query').fill('https://evil.example'); await pane.locator('#live-send').click(); assert.equal(liveCount('request'), beforeUrl);
         assert.equal(await pane.locator('#live-query').evaluate(node => node === document.activeElement), true);
         await pane.locator('#live-query').fill(''); requestError = 'LIVE_REQUEST_FAILED'; await send(); assert.match(await pane.locator('#live-message').textContent(), /request failed/);
-        requestError = 'LIVE_SESSION_INVALID'; await pane.locator('#live-send').click(); await until(async () => !await pane.locator('#live-stop').count());
+        requestError = 'LIVE_SESSION_INVALID';
+        await pane.locator('#live-send').press('Enter');
+        await until(async () => !await pane.locator('#live-stop').count());
+        assert.equal(await pane.locator('#live-start').evaluate(node => node === document.activeElement), true);
         assert.match(await pane.locator('#live-status').textContent(), /expired/); requestError = null;
         await start();
         stopError = true;

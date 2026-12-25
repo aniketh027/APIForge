@@ -138,7 +138,7 @@ function renderLiveUI() {
     const current = liveCurrent();
     const running = !!liveSessionId;
     const focused = document.activeElement;
-    const restoreAction = pane.contains(focused) && ['live-start', 'live-stop', 'live-status'].includes(focused.id);
+    const restoreAction = pane.contains(focused) && ['live-start', 'live-stop', 'live-status', 'live-send'].includes(focused.id);
     pane.innerHTML = `<div class="live-card">
         <div class="live-card-heading"><strong>${escapeHtml(TARGET_LABELS[lastCompiledTarget])} · ${liveOperations.length} generated ${liveOperations.length === 1 ? 'endpoint' : 'endpoints'}</strong>
             <span id="live-status" role="status" aria-live="polite" tabindex="-1">${escapeHtml(liveState)}</span></div>
