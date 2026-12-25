@@ -701,7 +701,8 @@ function showError(phase, errors) {
         return `
             <div class="error-card">
                 <div class="error-heading">
-                    <div class="error-phase-title">${escapeHtml(err.diagnostic ? `${formatPhaseName(diagnostic.phase)} error` : phaseHeader)}</div>
+                    <div class="error-phase-title">${escapeHtml(err.diagnostic && typeof diagnostic.phase === 'string' && diagnostic.phase.trim()
+                        ? `${formatPhaseName(diagnostic.phase)} error` : phaseHeader)}</div>
                     ${diagnostic.code ? `<span class="error-code" title="${escapeHtml(diagnostic.symbol || diagnostic.code)}">${escapeHtml(diagnostic.code)}</span>` : ''}
                 </div>
                 <div class="error-message-text">${escapeHtml(displayMessage)}</div>
