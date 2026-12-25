@@ -125,7 +125,8 @@ function captureLiveCompilation(data, source, target) {
     liveSelectedEndpoint = 0;
     const { status, endpoints } = getGeneratedEndpointInfo(data.generatedFiles);
     liveOperations = endpoints;
-    liveMessage = status === 'available' ? '' : 'Generated OpenAPI is unavailable.';
+    liveMessage = status !== 'available' ? 'Generated OpenAPI is unavailable.'
+        : endpoints.length ? '' : 'The generated OpenAPI contains no endpoints to run.';
     renderLiveUI();
 }
 

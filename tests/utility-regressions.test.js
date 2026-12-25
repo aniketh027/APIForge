@@ -840,3 +840,10 @@ test('SQL highlights constraint predicates without restyling identifiers or lite
     assert.ok(html.includes("'IN'"));
     assert.doesNotMatch(html, /class="sql-keyword">status/);
 });
+
+test('Live API explains why a successful compile with zero endpoints cannot start', () => {
+    const app = browser();
+    app.captureLiveCompilation({ generatedFiles: [{ path: 'swagger.json', content: '{"paths":{}}' }] }, '', 'mysql');
+    assert.equal(vm.runInContext('liveMessage', app), 'The generated OpenAPI contains no endpoints to run.');
+    assert.equal(vm.runInContext('liveOperations.length', app), 0);
+});
