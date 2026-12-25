@@ -847,3 +847,9 @@ test('Live API explains why a successful compile with zero endpoints cannot star
     assert.equal(vm.runInContext('liveMessage', app), 'The generated OpenAPI contains no endpoints to run.');
     assert.equal(vm.runInContext('liveOperations.length', app), 0);
 });
+
+test('the SQL preview highlights MySQL table options without restyling their values', () => {
+    const html = browser().highlightSQL('ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
+    assert.match(html, /class="sql-keyword">ENGINE<\/span>=InnoDB/);
+    assert.match(html, /class="sql-keyword">CHARSET<\/span>=utf8mb4/);
+});
